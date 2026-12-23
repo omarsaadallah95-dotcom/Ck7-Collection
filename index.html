@@ -2,13 +2,13 @@
 <html lang="ckb" dir="rtl">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>CK7 Collection</title>
   <meta name="apple-mobile-web-app-title" content="CK7 Collection" />
   <meta name="application-name" content="CK7 Collection" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg.jpg?v=10" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=10" />
+  <link rel="icon" href="logo.jpg.jpg?v=11" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=11" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
@@ -75,16 +75,18 @@
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
     .qty-controls{display:flex;gap:6px;align-items:center}
     .qty-btn{background:#18181b;color:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
-    .lightbox{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);align-items:center;justify-content:center;padding:16px}
+    .lightbox{display:none;position:fixed;inset:0;width:100vw;height:100dvh;z-index:999;background:rgba(0,0,0,.94);backdrop-filter:blur(6px);flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom))}
     .lightbox.open{display:flex}
-    .lightbox img{max-width:100%;max-height:88vh;border-radius:12px;object-fit:contain;border:1px solid var(--line)}
-    .lightbox-close{position:fixed;top:16px;left:16px;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#18181b;color:#fff;font-size:20px;cursor:pointer}
+    .lightbox-top{width:100%;max-width:720px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .lightbox-cap{font-size:13px;font-weight:700;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+    .lightbox img{max-width:100%;max-height:74dvh;border-radius:14px;object-fit:contain;border:1px solid var(--line);background:#111114}
+    .lightbox-close{width:38px;height:38px;border-radius:999px;border:1px solid var(--line);background:#18181b;color:#fff;font-size:20px;cursor:pointer;flex:0 0 auto;display:grid;place-items:center}
   </style>
 </head>
 <body>
   <header>
     <div class="brand">
-      <img class="brand-img" src="logo.jpg.jpg?v=10" alt="CK7 Collection" onerror="this.style.display='none'" />
+      <img class="brand-img" src="logo.jpg.jpg?v=11" alt="CK7 Collection" onerror="this.style.display='none'" />
       <div class="logo">CK7 Collection</div>
     </div>
     <div class="actions">
@@ -192,7 +194,10 @@
   </section>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
-    <button class="lightbox-close" type="button" aria-label="Close" onclick="closeLightbox()">×</button>
+    <div class="lightbox-top" onclick="event.stopPropagation()">
+      <div class="lightbox-cap" id="lightboxCap"></div>
+      <button class="lightbox-close" type="button" aria-label="Close" onclick="closeLightbox()">×</button>
+    </div>
     <img id="lightboxImg" alt="" onclick="event.stopPropagation()" />
   </div>
 
@@ -226,8 +231,10 @@
     function openLightbox(src, alt = "") {
       if (!src) return;
       const img = document.getElementById("lightboxImg");
+      const cap = document.getElementById("lightboxCap");
       img.src = src;
       img.alt = alt;
+      cap.textContent = alt;
       document.getElementById("lightbox").classList.add("open");
     }
     function closeLightbox() {
