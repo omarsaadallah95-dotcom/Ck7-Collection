@@ -30,7 +30,7 @@
     @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 16px}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0;width:100%}
     .media{aspect-ratio:4/5;background:#18181b;width:100%;overflow:hidden}
-    .media img{width:100%;height:100%;object-fit:cover;display:block}
+    .media img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
     .body{padding:8px;display:flex;flex-direction:column;gap:6px;flex:1;min-width:0}
     .tag{align-self:flex-start;font-size:10px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 7px}
     .title{font-weight:700;font-size:13px;line-height:1.25}
@@ -75,6 +75,10 @@
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
     .qty-controls{display:flex;gap:6px;align-items:center}
     .qty-btn{background:#18181b;color:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+    .lightbox{display:none;position:fixed;inset:0;z-index:50;background:rgba(0,0,0,.92);align-items:center;justify-content:center;padding:16px}
+    .lightbox.open{display:flex}
+    .lightbox img{max-width:100%;max-height:88vh;border-radius:12px;object-fit:contain;border:1px solid var(--line)}
+    .lightbox-close{position:fixed;top:16px;left:16px;width:40px;height:40px;border-radius:999px;border:1px solid var(--line);background:#18181b;color:#fff;font-size:20px;cursor:pointer}
   </style>
 </head>
 <body>
@@ -187,6 +191,11 @@
     </form>
   </section>
 
+  <div class="lightbox" id="lightbox" onclick="closeLightbox()">
+    <button class="lightbox-close" type="button" aria-label="Close" onclick="closeLightbox()">×</button>
+    <img id="lightboxImg" alt="" onclick="event.stopPropagation()" />
+  </div>
+
   <script>
     const SUPABASE_URL = "https://ebwcowfdhfysygepcehg.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVid2Nvd2ZkaGZ5c3lnZXBjZWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDU3ODUsImV4cCI6MjExMzYyMTc4NX0.Exj3K-lUARAQkmqWWFgCx-iubgBa75PaqxFWPIKF220";
@@ -197,6 +206,7 @@
     const ORDERS_LOCAL_KEY = "ck7_orders_local_v1";
     const ADMIN_TAB_KEY = "ck7_admin_tab_v1";
     const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
+    const DEFAULT_CLOTHES_SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"];
 
     let products = [];
     let ordersCache = [];
@@ -212,6 +222,17 @@
     }
     function hasSupabase() { return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); }
     function saveBag() { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); }
+
+    function openLightbox(src, alt = "") {
+      if (!src) return;
+      const img = document.getElementById("lightboxImg");
+      img.src = src;
+      img.alt = alt;
+      document.getElementById("lightbox").classList.add("open");
+    }
+    function closeLightbox() {
+      document.getElementById("lightbox").classList.remove("open");
+    }
 
     function openCheckout(shouldScroll = false) {
       const sheet = document.getElementById("checkout");
@@ -548,7 +569,7 @@
       const filtered = activeCategory === "هەموو" ? products : products.filter(p => (p.category || "تیشێرت") === activeCategory);
       grid.innerHTML = filtered.length ? filtered.map(p => `
         <article class="card">
-          <div class="media"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" /></div>
+          <div class="media"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" onclick="openLightbox('${escapeHtml(p.image_url)}', '${escapeHtml(p.title)}')" /></div>
           <div class="body">
             <span class="tag">${escapeHtml(p.category || "تیشێرت")}</span>
             <div class="title">${escapeHtml(p.title)}</div>
