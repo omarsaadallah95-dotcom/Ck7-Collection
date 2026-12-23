@@ -77,6 +77,14 @@
     </form>
     <div id="admList" style="margin-top:14px"></div>
     <div id="admMsg" class="msg"></div>
+
+    <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+        <h3 style="margin:0">داواکارییەکان (Orders)</h3>
+        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
+      </div>
+      <div id="ordersList" style="margin-top:10px" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
+    </div>
   </section>
 
   <nav class="cats" id="catBar" aria-label="بەشەکانی کاڵا"></nav>
@@ -115,6 +123,7 @@
     const ADMIN_PIN = "7777";
     const LOCAL_KEY = "ck7_products_local_v1";
     const BAG_KEY = "ck7_bag_v1";
+    const ORDERS_LOCAL_KEY = "ck7_orders_local_v1";
     const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
 
     let products = [];
@@ -164,6 +173,9 @@
       }
       panel.classList.toggle("open");
       renderAdminList();
+      if (panel.classList.contains("open")) {
+        loadOrders();
+      }
     }
 
     document.getElementById("admCategory").addEventListener("change", (e) => {
@@ -348,6 +360,58 @@
       `).join("");
     }
 
+    function renderOrders(orders) {
+      const el = document.getElementById("ordersList");
+      if (!orders.length) {
+        el.textContent = "هیچ داواکارییەک لە ck7_orders نییە.";
+        return;
+      }
+      el.innerHTML = orders.map(o => {
+        const itemsText = Array.isArray(o.items)
+          ? o.items.map(i => `${escapeHtml(i.title)} (${escapeHtml(i.size)}) × ${i.qty}`).join("، ")
+          : "";
+        return `
+          <div class="row" style="flex-direction:column;align-items:stretch;gap:4px">
+            <div style="display:flex;justify-content:space-between;gap:8px">
+              <strong>${escapeHtml(o.customer_name || "")}</strong>
+              <span>${Number(o.total_iqd || 0).toLocaleString()} IQD</span>
+            </div>
+            <div class="sub">مۆبایل: ${escapeHtml(o.phone || "")} | پارەدان: ${escapeHtml(o.payment_method || "")}</div>
+            <div class="sub">ناونیشان: ${escapeHtml(o.address || "")}</div>
+            <div class="sub">کاڵا: ${itemsText}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    async function loadOrders() {
+      const el = document.getElementById("ordersList");
+      if (!hasSupabase()) {
+        const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
+        renderOrders(localOrders);
+        return;
+      }
+      el.textContent = "خەریکە دەهێنرێت...";
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?select=*&order=created_at.desc`, {
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+          }
+        });
+        if (!res.ok) throw new Error();
+        const orders = await res.json();
+        renderOrders(orders);
+      } catch {
+        const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
+        if (localOrders.length) {
+          renderOrders(localOrders);
+        } else {
+          el.textContent = "هەڵە لە خوێندنەوەی ck7_orders (RLSـی SELECT بپشکنە).";
+        }
+      }
+    }
+
     function renderGrid() {
       const grid = document.getElementById("grid");
       const filtered = activeCategory === "هەموو"
@@ -470,6 +534,9 @@
         msg.textContent = "هەڵە لە ناردنی داواکاری لە Supabase.";
         return;
       }
+      const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
+      localOrders.unshift(payload);
+      localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(localOrders));
       bag = [];
       saveBag();
       renderBag();
@@ -477,6 +544,9 @@
       syncPay();
       msg.className = "msg ok";
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
+      if (adminUnlocked && document.getElementById("adminPanel").classList.contains("open")) {
+        loadOrders();
+      }
     });
 
     renderCategories();
