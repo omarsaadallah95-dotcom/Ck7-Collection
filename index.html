@@ -44,6 +44,10 @@
     .admin-tab.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
     .preview{width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:none;margin-top:8px}
     .mini-del{background:#27272a;color:#fca5a5;border:1px solid #3f3f46;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+    .mini-edit{background:#18181b;color:#fafafa;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+    .order-box{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+    .order-actions{display:flex;gap:8px;flex-wrap:wrap}
+    .edit-grid{display:grid;gap:8px;margin-top:6px}
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
     .qty-controls{display:flex;gap:6px;align-items:center}
     .qty-btn{background:#18181b;color:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
@@ -97,6 +101,7 @@
         <h3 style="margin:0">داواکارییەکان (Orders)</h3>
         <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
       </div>
+      <div id="ordersMsg" class="msg" style="margin-top:0;margin-bottom:8px"></div>
       <div id="ordersList" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
     </div>
   </section>
@@ -141,6 +146,8 @@
     const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
 
     let products = [];
+    let ordersCache = [];
+    let editingOrderId = null;
     let activeCategory = "هەموو";
     let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
     let adminUnlocked = false;
@@ -397,18 +404,21 @@
     }
 
     function renderOrders(orders) {
-      document.getElementById("ordersCount").textContent = orders.length;
+      ordersCache = Array.isArray(orders) ? orders : [];
+      document.getElementById("ordersCount").textContent = ordersCache.length;
       const el = document.getElementById("ordersList");
-      if (!orders.length) {
+      if (!ordersCache.length) {
         el.textContent = "هیچ داواکارییەک لە ck7_orders نییە.";
         return;
       }
-      el.innerHTML = orders.map(o => {
+      el.innerHTML = ordersCache.map((o, idx) => {
+        const orderKey = o.id != null ? String(o.id) : `idx-${idx}`;
         const itemsText = Array.isArray(o.items)
           ? o.items.map(i => `${escapeHtml(i.title)} (${escapeHtml(i.size)}) × ${i.qty}`).join("، ")
           : "";
+        const isEditing = editingOrderId === orderKey;
         return `
-          <div class="row" style="flex-direction:column;align-items:stretch;gap:4px">
+          <div class="order-box">
             <div style="display:flex;justify-content:space-between;gap:8px">
               <strong>${escapeHtml(o.customer_name || "")}</strong>
               <span>${Number(o.total_iqd || 0).toLocaleString()} IQD</span>
@@ -416,9 +426,114 @@
             <div class="sub">مۆبایل: ${escapeHtml(o.phone || "")} | پارەدان: ${escapeHtml(o.payment_method || "")}</div>
             <div class="sub">ناونیشان: ${escapeHtml(o.address || "")}</div>
             <div class="sub">کاڵا: ${itemsText}</div>
+            <div class="order-actions">
+              <button class="mini-edit" type="button" onclick="startEditOrder('${escapeHtml(orderKey)}')">${isEditing ? "داخستنی دەستکاری" : "دەستکاری"}</button>
+              <button class="mini-del" type="button" onclick="deleteOrder('${escapeHtml(orderKey)}')">سڕینەوە</button>
+            </div>
+            ${isEditing ? `
+              <div class="edit-grid">
+                <input id="edit-name-${escapeHtml(orderKey)}" value="${escapeHtml(o.customer_name || "")}" placeholder="ناوی سیانی" />
+                <input id="edit-phone-${escapeHtml(orderKey)}" value="${escapeHtml(o.phone || "")}" placeholder="ژمارەی مۆبایل" />
+                <input id="edit-address-${escapeHtml(orderKey)}" value="${escapeHtml(o.address || "")}" placeholder="ناونیشانی گەیاندن" />
+                <select id="edit-pay-${escapeHtml(orderKey)}">
+                  <option value="cod" ${o.payment_method === "cod" ? "selected" : ""}>Cash on Delivery</option>
+                  <option value="fastpay" ${o.payment_method === "fastpay" ? "selected" : ""}>FastPay</option>
+                  <option value="fib" ${o.payment_method === "fib" ? "selected" : ""}>First Iraqi Bank</option>
+                </select>
+                <button class="btn light" type="button" onclick="saveOrderEdit('${escapeHtml(orderKey)}')">پاشەکەوتکردنی گۆڕانکاری</button>
+              </div>
+            ` : ""}
           </div>
         `;
       }).join("");
+    }
+
+    function startEditOrder(orderKey) {
+      editingOrderId = editingOrderId === orderKey ? null : orderKey;
+      renderOrders(ordersCache);
+    }
+
+    async function saveOrderEdit(orderKey) {
+      const ordersMsg = document.getElementById("ordersMsg");
+      ordersMsg.className = "msg";
+      const customer_name = document.getElementById(`edit-name-${orderKey}`)?.value.trim() || "";
+      const phone = document.getElementById(`edit-phone-${orderKey}`)?.value.trim() || "";
+      const address = document.getElementById(`edit-address-${orderKey}`)?.value.trim() || "";
+      const payment_method = document.getElementById(`edit-pay-${orderKey}`)?.value || "cod";
+
+      const targetIndex = ordersCache.findIndex((o, idx) => (o.id != null ? String(o.id) : `idx-${idx}`) === orderKey);
+      if (targetIndex === -1) return;
+      const targetOrder = ordersCache[targetIndex];
+
+      if (hasSupabase() && targetOrder.id != null) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
+            method: "PATCH",
+            headers: {
+              "Content-Type": "application/json",
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+              "Prefer": "return=representation"
+            },
+            body: JSON.stringify({ customer_name, phone, address, payment_method })
+          });
+          if (!res.ok) throw new Error();
+          editingOrderId = null;
+          ordersMsg.className = "msg ok";
+          ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
+          await loadOrders();
+          return;
+        } catch {
+          ordersMsg.className = "msg err";
+          ordersMsg.textContent = "هەڵە لە دەستکاری (RLSـی UPDATE لە Supabase بپشکنە).";
+          return;
+        }
+      }
+
+      ordersCache[targetIndex] = { ...targetOrder, customer_name, phone, address, payment_method };
+      localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(ordersCache));
+      editingOrderId = null;
+      renderOrders(ordersCache);
+      ordersMsg.className = "msg ok";
+      ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
+    }
+
+    async function deleteOrder(orderKey) {
+      if (!confirm("دڵنیایت لە سڕینەوەی ئەم داواکارییە؟")) return;
+      const ordersMsg = document.getElementById("ordersMsg");
+      ordersMsg.className = "msg";
+      const targetIndex = ordersCache.findIndex((o, idx) => (o.id != null ? String(o.id) : `idx-${idx}`) === orderKey);
+      if (targetIndex === -1) return;
+      const targetOrder = ordersCache[targetIndex];
+
+      if (hasSupabase() && targetOrder.id != null) {
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
+            method: "DELETE",
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          });
+          if (!res.ok) throw new Error();
+          if (editingOrderId === orderKey) editingOrderId = null;
+          ordersMsg.className = "msg ok";
+          ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
+          await loadOrders();
+          return;
+        } catch {
+          ordersMsg.className = "msg err";
+          ordersMsg.textContent = "هەڵە لە سڕینەوە (RLSـی DELETE لە Supabase بپشکنە).";
+          return;
+        }
+      }
+
+      ordersCache.splice(targetIndex, 1);
+      localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(ordersCache));
+      if (editingOrderId === orderKey) editingOrderId = null;
+      renderOrders(ordersCache);
+      ordersMsg.className = "msg ok";
+      ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
     }
 
     async function loadOrders() {
