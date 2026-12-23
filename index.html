@@ -54,6 +54,9 @@
     .orders-section.open{display:block}
     .order-box{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
     .order-box:last-child{border-bottom:0;padding-bottom:0}
+    .order-items{display:flex;flex-direction:column;gap:8px;margin-top:2px}
+    .order-item{display:flex;align-items:center;gap:10px}
+    .order-thumb{width:54px;height:72px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:#18181b;flex:0 0 auto}
     .order-actions{display:flex;gap:8px;flex-wrap:wrap}
     .edit-grid{display:grid;gap:8px;margin-top:6px}
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
@@ -352,6 +355,15 @@
       ).join("") : '<div class="sub">هیچ کاڵایەک نییە.</div>';
     }
 
+    function findProductImage(item) {
+      if (item?.image_url) return item.image_url;
+      const hit = products.find(p =>
+        (item?.id != null && String(p.id) === String(item.id)) ||
+        (item?.title && p.title === item.title)
+      );
+      return hit?.image_url || "";
+    }
+
     function renderOrders(orders) {
       ordersCache = Array.isArray(orders) ? orders : [];
       document.getElementById("ordersCount").textContent = ordersCache.length;
@@ -359,14 +371,22 @@
       if (!ordersCache.length) { el.textContent = "هیچ داواکارییەک لە ck7_orders نییە."; return; }
       el.innerHTML = ordersCache.map((o, idx) => {
         const orderKey = o.id != null ? String(o.id) : `idx-${idx}`;
-        const itemsText = Array.isArray(o.items) ? o.items.map(i => `${escapeHtml(i.title)} (${escapeHtml(i.size)}) × ${i.qty}`).join("، ") : "";
+        const itemsHtml = Array.isArray(o.items) ? o.items.map(i => {
+          const imgSrc = findProductImage(i);
+          return `
+            <div class="order-item">
+              ${imgSrc ? `<img class="order-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.title || "")}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+              <div class="sub">${escapeHtml(i.title || "")} (${escapeHtml(i.size || "")}) × ${Number(i.qty || 1)}</div>
+            </div>
+          `;
+        }).join("") : "";
         const isEditing = editingOrderId === orderKey;
         return `
           <div class="order-box">
             <div style="display:flex;justify-content:space-between;gap:8px"><strong>${escapeHtml(o.customer_name || "")}</strong><span>${Number(o.total_iqd || 0).toLocaleString()} IQD</span></div>
             <div class="sub">مۆبایل: ${escapeHtml(o.phone || "")} | پارەدان: ${escapeHtml(o.payment_method || "")}</div>
             <div class="sub">ناونیشان: ${escapeHtml(o.address || "")}</div>
-            <div class="sub">کاڵا: ${itemsText}</div>
+            <div class="order-items">${itemsHtml}</div>
             <div class="order-actions">
               <button class="mini-edit" type="button" onclick="startEditOrder('${escapeHtml(orderKey)}')">${isEditing ? "داخستنی دەستکاری" : "دەستکاری"}</button>
               <button class="mini-del" type="button" onclick="deleteOrder('${escapeHtml(orderKey)}')">سڕینەوە</button>
@@ -472,7 +492,8 @@
       const size = document.getElementById(`sz-${id}`)?.value || "M";
       const key = `${p.id}-${size}`;
       const hit = bag.find(x => x.key === key);
-      if (hit) hit.qty += 1; else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), qty: 1 });
+      if (hit) hit.qty += 1;
+      else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), image_url: p.image_url || "", qty: 1 });
       saveBag(); renderBag(); openCheckout(false);
     }
 
@@ -502,13 +523,14 @@
       const msg = document.getElementById("msg");
       if (!bag.length) { msg.className = "msg err"; msg.textContent = "سەرەتا کاڵایەک بخەرە ناو BAG."; return; }
       const fd = new FormData(e.target);
+      const itemsWithImg = bag.map(x => ({ ...x, image_url: x.image_url || findProductImage(x) }));
       const payload = {
         app_bundle: "com.omarsaadallah.ck7",
         customer_name: String(fd.get("customer_name") || "").trim(),
         phone: String(fd.get("phone") || "").trim(),
         address: String(fd.get("address") || "").trim(),
         payment_method: String(fd.get("payment_method") || "cod"),
-        items: bag,
+        items: itemsWithImg,
         total_iqd: bag.reduce((s, x) => s + x.price * x.qty, 0),
         created_at: new Date().toISOString()
       };
