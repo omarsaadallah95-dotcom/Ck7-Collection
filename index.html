@@ -115,7 +115,7 @@
         </select>
         <input id="admTitle" required placeholder="ناو یان وردەکاری (بۆ نموونە: تیشێرتی ڕەش CK7)" />
         <input id="admPrice" type="number" min="1" required placeholder="نرخ بە IQD (بۆ نموونە: 25000)" />
-        <input id="admSizes" value="S,M,L,XL" required placeholder="قیاسەکان (S,M,L,XL)" />
+        <input id="admSizes" value="S,M,L,XL,XXL,XXXL" required placeholder="قیاسەکان (S,M,L,XL,XXL,XXXL)" />
         <button class="submit" type="submit" style="margin-top:2px">بڵاوکردنەوە</button>
       </form>
       <div id="admList" style="margin-top:14px"></div>
@@ -164,6 +164,7 @@
     const BAG_KEY = "ck7_bag_v1";
     const ORDERS_LOCAL_KEY = "ck7_orders_local_v1";
     const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
+    const DEFAULT_CLOTHES_SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"];
 
     let products = [];
     let ordersCache = [];
@@ -237,8 +238,8 @@
 
     document.getElementById("admCategory").addEventListener("change", (e) => {
       const sizesInput = document.getElementById("admSizes");
-      if (e.target.value === "پێڵاو" && sizesInput.value === "S,M,L,XL") sizesInput.value = "40,41,42,43,44";
-      else if (e.target.value !== "پێڵاو" && sizesInput.value === "40,41,42,43,44") sizesInput.value = "S,M,L,XL";
+      if (e.target.value === "پێڵاو" && sizesInput.value === "S,M,L,XL,XXL,XXXL") sizesInput.value = "40,41,42,43,44";
+      else if (e.target.value !== "پێڵاو" && sizesInput.value === "40,41,42,43,44") sizesInput.value = "S,M,L,XL,XXL,XXXL";
     });
 
     document.getElementById("admFile").addEventListener("change", (e) => {
@@ -324,7 +325,7 @@
         }
         e.target.reset();
         document.getElementById("admCategory").value = "بلوز";
-        document.getElementById("admSizes").value = "S,M,L,XL";
+        document.getElementById("admSizes").value = "S,M,L,XL,XXL,XXXL";
         document.getElementById("admPreview").style.display = "none";
         selectedFile = null;
         admMsg.className = "msg ok"; admMsg.textContent = "بڵاو کرایەوە.";
@@ -482,6 +483,11 @@
       }
     }
 
+    function getProductSizes(p) {
+      if (Array.isArray(p.sizes) && p.sizes.length) return p.sizes;
+      return p.category === "پێڵاو" ? ["40", "41", "42", "43", "44"] : DEFAULT_CLOTHES_SIZES;
+    }
+
     function renderGrid() {
       const grid = document.getElementById("grid");
       const filtered = activeCategory === "هەموو" ? products : products.filter(p => (p.category || "تیشێرت") === activeCategory);
@@ -492,7 +498,7 @@
             <span class="tag">${escapeHtml(p.category || "تیشێرت")}</span>
             <div class="title">${escapeHtml(p.title)}</div>
             <div class="price">${Number(p.price_iqd).toLocaleString()} IQD</div>
-            <select id="sz-${escapeHtml(p.id)}">${(p.sizes || ["S","M","L","XL"]).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>
+            <select id="sz-${escapeHtml(p.id)}">${getProductSizes(p).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>
             <button class="add" type="button" onclick="addBag('${escapeHtml(p.id)}')">Add to Bag</button>
           </div>
         </article>
