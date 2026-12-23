@@ -3,57 +3,42 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CK7 — Storefront</title>
+  <title>CK7</title>
   <meta name="theme-color" content="#09090b" />
   <style>
-    :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; }
+    :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     .logo{font-weight:900;font-size:22px;letter-spacing:2px}
     .cart-btn{background:var(--accent);color:var(--accentText);border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
-    .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px;border-bottom:1px solid var(--line);scrollbar-width:none}
-    .cats::-webkit-scrollbar{display:none}
-    .cat{flex:0 0 auto;border:1px solid var(--line);background:var(--card);color:var(--text);padding:7px 14px;border-radius:999px;font-size:13px;font-weight:600;cursor:pointer}
-    .cat.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
-    .hero{padding:16px;border-bottom:1px solid var(--line);background:linear-gradient(180deg,#18181b 0%,#09090b 100%)}
-    .hero h1{margin:0;font-size:24px;letter-spacing:1px}
-    .hero p{margin:6px 0 0;color:var(--muted);font-size:13px}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px}
     @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
-    .media{position:relative;aspect-ratio:3/4;background:#18181b}
+    .media{aspect-ratio:3/4;background:#18181b}
     .media img{width:100%;height:100%;object-fit:cover;display:block}
-    .pill{position:absolute;top:8px;right:8px;background:rgba(9,9,11,.85);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:6px;border:1px solid rgba(255,255,255,.15)}
     .body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
-    .title{font-size:14px;font-weight:700;line-height:1.3}
-    .meta{display:flex;justify-content:space-between;align-items:center;font-size:13px}
-    .price{font-weight:800}
-    .sub{color:var(--muted);font-size:12px}
+    .price{font-weight:800;font-size:14px}
     select,input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:13px}
     .add{margin-top:auto;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#18181b;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-    .add:hover{background:var(--accent);color:var(--accentText)}
+    .add:active{background:var(--accent);color:var(--accentText)}
     .sheet{margin:8px 16px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
     .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .sub{color:var(--muted);font-size:12px}
     .trust{margin-top:12px;padding:12px;border-radius:10px;background:#09090b;border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
     .submit{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:14px;cursor:pointer}
-    .ok{color:var(--ok);font-size:13px;margin-top:10px}
+    .msg{font-size:13px;margin-top:10px}
+    .ok{color:var(--ok)}
+    .err{color:var(--err)}
   </style>
 </head>
 <body>
   <header>
     <div class="logo">CK7</div>
-    <button class="cart-btn" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
+    <button class="cart-btn" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
       BAG (<span id="bagCount">0</span>)
     </button>
   </header>
-
-  <div class="cats" id="cats"></div>
-
-  <section class="hero">
-    <h1>NEW DROP — CK7</h1>
-    <p>کابۆ، تیشێرت و کاڵای هەڵبژاردە • گۆڕینی قیاس تا ٤٨ کاتژمێر • بێ داوای پاسۆرد</p>
-  </section>
 
   <main class="grid" id="grid"></main>
 
@@ -69,20 +54,20 @@
       <div style="display:grid;gap:10px;margin-top:10px">
         <input required name="customer_name" placeholder="ناوی سیانی" />
         <input required name="phone" placeholder="ژمارەی مۆبایل (0750xxxxxxx)" />
-        <input required name="address" placeholder="ناونیشانی گەیاندن (شار، گەڕەک، نزیک چییە)" />
+        <input required name="address" placeholder="ناونیشانی گەیاندن" />
         <select name="payment_method" id="pay" onchange="syncPay()">
-          <option value="cod">Cash on Delivery (پارەدان لە کاتی گەیاندن)</option>
-          <option value="fastpay">FastPay (حەواڵەی فەرمی CK7 — بێ پاسۆرد)</option>
-          <option value="fib">First Iraqi Bank (حەواڵەی فەرمی CK7 — بێ پاسۆرد)</option>
+          <option value="cod">Cash on Delivery</option>
+          <option value="fastpay">FastPay</option>
+          <option value="fib">First Iraqi Bank</option>
         </select>
       </div>
       <div id="payNote" class="sub" style="margin-top:8px">پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.</div>
       <button class="submit" type="submit">ناردنی داواکاری</button>
-      <div id="msg" class="ok"></div>
+      <div id="msg" class="msg"></div>
     </form>
 
     <div class="trust">
-      <strong>ئەمنیەت و متمانە:</strong> تەنها ناو، مۆبایل و ناونیشان بۆ گەیاندن تۆمار دەکرێت؛ هیچ پاسۆرد یان چوونەژوورەوەی بانک داوا ناکرێت.
+      تەنها ناو، مۆبایل و ناونیشان وەردەگیرێت؛ داوای پاسۆرد ناکەین. گۆڕینی قیاس تا ٤٨ کاتژمێر.
     </div>
   </section>
 
@@ -90,51 +75,28 @@
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
 
-    const CATS = ["All", "Best Sellers", "کابۆ", "تیشێرت", "کاڵا"];
+    // وێنەکانی خۆت لە فۆڵدەری images/ لەناو Ck7-Collection دابنێ (1.jpg, 2.jpg, 3.jpg ...)
     const ITEMS = [
-      { id:"ck7-1", name:"کابۆی ئۆڤەرسایز CK7", cat:"کابۆ", best:true, tag:"BEST SELLER", price:42000, sizes:["30","32","34","36"], img:"images/kabo.jpg" },
-      { id:"ck7-2", name:"تیشێرتی هێڤی کۆتن CK7", cat:"تیشێرت", best:true, tag:"BEST SELLER", price:22000, sizes:["S","M","L","XL"], img:"images/tshirt.jpg" },
-      { id:"ck7-3", name:"کۆمەڵە کاڵای پاییزە CK7", cat:"کاڵا", best:false, tag:"NEW DROP", price:55000, sizes:["M","L","XL"], img:"images/kala.jpg" }
+      { id: "1", price: 42000, sizes: ["30", "32", "34", "36"], img: "images/1.jpg" },
+      { id: "2", price: 22000, sizes: ["S", "M", "L", "XL"], img: "images/2.jpg" },
+      { id: "3", price: 55000, sizes: ["M", "L", "XL"], img: "images/3.jpg" }
     ];
 
-    let activeCat = "All";
     let bag = [];
 
-    function renderCats() {
-      document.getElementById("cats").innerHTML = CATS.map(c =>
-        `<button class="cat ${c===activeCat?"active":""}" onclick="pickCat('${c}')">${c}</button>`
-      ).join("");
-    }
-
-    function pickCat(c) {
-      activeCat = c;
-      renderCats();
-      renderGrid();
-    }
-
     function renderGrid() {
-      const list = activeCat === "All"
-        ? ITEMS
-        : activeCat === "Best Sellers"
-          ? ITEMS.filter(x => x.best)
-          : ITEMS.filter(x => x.cat === activeCat);
-
-      document.getElementById("grid").innerHTML = list.map(p => `
-        <article class="card">
+      const grid = document.getElementById("grid");
+      grid.innerHTML = ITEMS.map(p => `
+        <article class="card" data-id="${p.id}">
           <div class="media">
-            <img src="${p.img}" alt="${p.name}" onerror="this.style.opacity='0.15'" />
-            <span class="pill">${p.tag}</span>
+            <img src="${p.img}" alt="CK7" loading="lazy" onerror="this.closest('.card').remove()" />
           </div>
           <div class="body">
-            <div class="title">${p.name}</div>
-            <div class="meta">
-              <span class="sub">${p.cat}</span>
-              <span class="price">${p.price.toLocaleString()} IQD</span>
-            </div>
+            <div class="price">${p.price.toLocaleString()} IQD</div>
             <select id="sz-${p.id}">
-              ${p.sizes.map(s => `<option value="${s}">Size ${s}</option>`).join("")}
+              ${p.sizes.map(s => `<option value="${s}">${s}</option>`).join("")}
             </select>
-            <button class="add" onclick="addBag('${p.id}')">Add to Bag</button>
+            <button class="add" type="button" onclick="addBag('${p.id}')">Add to Bag</button>
           </div>
         </article>
       `).join("");
@@ -142,26 +104,30 @@
 
     function addBag(id) {
       const p = ITEMS.find(x => x.id === id);
+      if (!p) return;
       const size = document.getElementById(`sz-${id}`).value;
       const key = `${id}-${size}`;
       const hit = bag.find(x => x.key === key);
       if (hit) hit.qty += 1;
-      else bag.push({ key, id:p.id, name:p.name, cat:p.cat, size, price:p.price, qty:1 });
+      else bag.push({ key, id: p.id, size, price: p.price, qty: 1 });
       renderBag();
     }
 
     function renderBag() {
-      document.getElementById("bagCount").textContent = bag.reduce((s,x)=>s+x.qty,0);
+      document.getElementById("bagCount").textContent = bag.reduce((s, x) => s + x.qty, 0);
       const el = document.getElementById("bagList");
       if (!bag.length) {
         el.textContent = "سەبەتە بەتاڵە.";
         document.getElementById("bagTotal").textContent = "0 IQD";
         return;
       }
-      el.innerHTML = bag.map(x =>
-        `<div class="row"><span>${x.name} (${x.size}) × ${x.qty}</span><span>${(x.price*x.qty).toLocaleString()} IQD</span></div>`
-      ).join("");
-      const total = bag.reduce((s,x)=>s+x.price*x.qty,0);
+      el.innerHTML = bag.map(x => `
+        <div class="row">
+          <span>#${x.id} (${x.size}) × ${x.qty}</span>
+          <span>${(x.price * x.qty).toLocaleString()} IQD</span>
+        </div>
+      `).join("");
+      const total = bag.reduce((s, x) => s + x.price * x.qty, 0);
       document.getElementById("bagTotal").textContent = total.toLocaleString() + " IQD";
     }
 
@@ -175,20 +141,34 @@
 
     document.getElementById("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      if (!bag.length) return alert("سەرەتا کاڵایەک بخەرە ناو BAG.");
+      const msg = document.getElementById("msg");
+      msg.className = "msg";
+
+      if (!bag.length) {
+        msg.className = "msg err";
+        msg.textContent = "سەرەتا کاڵایەک بخەرە ناو BAG.";
+        return;
+      }
+
       const fd = new FormData(e.target);
       const payload = {
         app_bundle: "com.omarsaadallah.ck7",
-        customer_name: fd.get("customer_name"),
-        phone: fd.get("phone"),
-        address: fd.get("address"),
-        payment_method: fd.get("payment_method"),
+        customer_name: String(fd.get("customer_name") || "").trim(),
+        phone: String(fd.get("phone") || "").trim(),
+        address: String(fd.get("address") || "").trim(),
+        payment_method: String(fd.get("payment_method") || "cod"),
         items: bag,
-        total_iqd: bag.reduce((s,x)=>s+x.price*x.qty,0),
+        total_iqd: bag.reduce((s, x) => s + x.price * x.qty, 0),
         created_at: new Date().toISOString()
       };
 
-      if (SUPABASE_URL && SUPABASE_ANON_KEY) {
+      if (!SUPABASE_URL || !SUPABASE_ANON_KEY) {
+        msg.className = "msg err";
+        msg.textContent = "SUPABASE_URL و SUPABASE_ANON_KEY هێشتا لە index.html دانەنراون.";
+        return;
+      }
+
+      try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders`, {
           method: "POST",
           headers: {
@@ -200,19 +180,24 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
-          document.getElementById("msg").textContent = "هەڵە لە ناردنی داواکاری لە Supabase.";
+          msg.className = "msg err";
+          msg.textContent = "هەڵە لە ناردنی داواکاری لە Supabase.";
           return;
         }
+      } catch {
+        msg.className = "msg err";
+        msg.textContent = "پەیوەندی بە ئینتەرنێت یان Supabase پچڕا.";
+        return;
       }
 
       bag = [];
       renderBag();
       e.target.reset();
       syncPay();
-      document.getElementById("msg").textContent = "داواکارییەکەت تۆمار کرا.";
+      msg.className = "msg ok";
+      msg.textContent = "داواکارییەکەت تۆمار کرا.";
     });
 
-    renderCats();
     renderGrid();
     renderBag();
   </script>
