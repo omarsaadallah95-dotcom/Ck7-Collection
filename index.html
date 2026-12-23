@@ -53,7 +53,8 @@
   <header>
     <div class="logo">CK7</div>
     <div class="actions">
-      <button class="btn" type="button" onclick="toggleAdmin()">Admin</button>
+      <button class="btn" type="button" onclick="openAdminTab('products')">Admin</button>
+      <button class="btn" type="button" onclick="openAdminTab('orders')">داواکارییەکان (<span id="ordersCount">0</span>)</button>
       <button class="btn light" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
         BAG (<span id="bagCount">0</span>)
       </button>
@@ -64,7 +65,7 @@
     <div class="admin-top">
       <div class="admin-tabs">
         <button class="admin-tab active" id="tabProducts" type="button" onclick="switchAdminTab('products')">بڵاوکردنەوەی کاڵا</button>
-        <button class="admin-tab" id="tabOrders" type="button" onclick="switchAdminTab('orders')">داواکارییەکان (<span id="ordersCount">0</span>)</button>
+        <button class="admin-tab" id="tabOrders" type="button" onclick="switchAdminTab('orders')">داواکارییەکان</button>
       </div>
       <button class="btn" type="button" onclick="document.getElementById('adminPanel').classList.remove('open')">داخستن</button>
     </div>
@@ -143,6 +144,7 @@
     let activeCategory = "هەموو";
     let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
     let adminUnlocked = false;
+    let activeAdminTab = "products";
     let selectedFile = null;
 
     function escapeHtml(str = "") {
@@ -189,6 +191,7 @@
     }
 
     function switchAdminTab(tab) {
+      activeAdminTab = tab;
       const isOrders = tab === "orders";
       document.getElementById("tabProducts").classList.toggle("active", !isOrders);
       document.getElementById("tabOrders").classList.toggle("active", isOrders);
@@ -198,14 +201,17 @@
       else renderAdminList();
     }
 
-    function toggleAdmin() {
+    function openAdminTab(tab) {
       if (!ensureAdminUnlocked()) return;
       const panel = document.getElementById("adminPanel");
-      panel.classList.toggle("open");
-      if (panel.classList.contains("open")) {
-        renderAdminList();
-        loadOrders();
+      const alreadyOpen = panel.classList.contains("open");
+      if (alreadyOpen && activeAdminTab === tab) {
+        panel.classList.remove("open");
+        return;
       }
+      panel.classList.add("open");
+      switchAdminTab(tab);
+      panel.scrollIntoView({ behavior: "smooth", block: "nearest" });
     }
 
     document.getElementById("admCategory").addEventListener("change", (e) => {
@@ -576,7 +582,7 @@
       syncPay();
       msg.className = "msg ok";
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
-      if (adminUnlocked && document.getElementById("adminPanel").classList.contains("open")) {
+      if (adminUnlocked && document.getElementById("adminPanel").classList.contains("open") && activeAdminTab === "orders") {
         loadOrders();
       }
     });
