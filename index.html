@@ -11,7 +11,9 @@
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     .logo{font-weight:900;font-size:22px;letter-spacing:2px}
-    .cart-btn{background:var(--accent);color:var(--accentText);border:0;border-radius:999px;padding:8px 14px;font-weight:800;font-size:13px;cursor:pointer}
+    .actions{display:flex;gap:8px;align-items:center}
+    .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
+    .btn.light{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px}
     @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -21,24 +23,43 @@
     .price{font-weight:800;font-size:14px}
     select,input{width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:13px}
     .add{margin-top:auto;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#18181b;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-    .add:active{background:var(--accent);color:var(--accentText)}
     .sheet{margin:8px 16px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-    .row{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
+    .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
     .sub{color:var(--muted);font-size:12px}
-    .trust{margin-top:12px;padding:12px;border-radius:10px;background:#09090b;border:1px solid var(--line);font-size:12px;color:var(--muted);line-height:1.6}
     .submit{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:14px;cursor:pointer}
     .msg{font-size:13px;margin-top:10px}
     .ok{color:var(--ok)}
     .err{color:var(--err)}
+    .admin-panel{display:none;margin:14px 16px;background:var(--card);border:1px solid #3f3f46;border-radius:14px;padding:16px}
+    .admin-panel.open{display:block}
+    .admin-grid{display:grid;gap:10px;margin-top:10px}
+    .mini-del{background:#27272a;color:#fca5a5;border:1px solid #3f3f46;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
+    .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
   </style>
 </head>
 <body>
   <header>
     <div class="logo">CK7</div>
-    <button class="cart-btn" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
-      BAG (<span id="bagCount">0</span>)
-    </button>
+    <div class="actions">
+      <button class="btn" type="button" onclick="toggleAdmin()">Admin</button>
+      <button class="btn light" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
+        BAG (<span id="bagCount">0</span>)
+      </button>
+    </div>
   </header>
+
+  <section class="admin-panel" id="adminPanel">
+    <h3 style="margin:0">پانێڵی Admin — بڵاوکردنەوەی جل</h3>
+    <div class="sub" style="margin-top:4px">وێنە لەناو ڕیپۆ (بۆ نموونە <code>images/1.jpg</code>) یان لینکی وێنە دابنێ.</div>
+    <form id="adminForm" class="admin-grid">
+      <input required id="admImg" placeholder="ناو یان لینکی وێنە (images/1.jpg)" />
+      <input required id="admPrice" type="number" min="1" placeholder="نرخ بە IQD (بۆ نموونە 35000)" />
+      <input required id="admSizes" value="S,M,L,XL" placeholder="قیاسەکان (S,M,L,XL)" />
+      <button class="submit" type="submit" style="margin-top:0">بڵاوکردنەوە لە CK7</button>
+    </form>
+    <div id="admList" style="margin-top:12px"></div>
+    <div id="admMsg" class="msg"></div>
+  </section>
 
   <main class="grid" id="grid"></main>
 
@@ -65,29 +86,84 @@
       <button class="submit" type="submit">ناردنی داواکاری</button>
       <div id="msg" class="msg"></div>
     </form>
-
-    <div class="trust">
-      تەنها ناو، مۆبایل و ناونیشان وەردەگیرێت؛ داوای پاسۆرد ناکەین. گۆڕینی قیاس تا ٤٨ کاتژمێر.
-    </div>
   </section>
 
   <script>
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
+    const ADMIN_PIN = "7777"; // کۆدی Adminـی خۆت لێرە بگۆڕە
+    const STORAGE_KEY = "ck7_admin_items_v1";
 
-    // وێنەکانی خۆت لە فۆڵدەری images/ لەناو Ck7-Collection دابنێ (1.jpg, 2.jpg, 3.jpg ...)
-    const ITEMS = [
-      { id: "1", price: 42000, sizes: ["30", "32", "34", "36"], img: "images/1.jpg" },
-      { id: "2", price: 22000, sizes: ["S", "M", "L", "XL"], img: "images/2.jpg" },
-      { id: "3", price: 55000, sizes: ["M", "L", "XL"], img: "images/3.jpg" }
-    ];
-
+    let items = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
     let bag = [];
+    let adminUnlocked = false;
+
+    function saveItems() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
+    }
+
+    function toggleAdmin() {
+      const panel = document.getElementById("adminPanel");
+      if (!adminUnlocked) {
+        const pin = prompt("کۆدی Admin بنووسە:");
+        if (pin !== ADMIN_PIN) return alert("کۆد هەڵەیە.");
+        adminUnlocked = true;
+      }
+      panel.classList.toggle("open");
+      renderAdminList();
+    }
+
+    function renderAdminList() {
+      const el = document.getElementById("admList");
+      if (!items.length) {
+        el.innerHTML = '<div class="sub">هیچ وێنەیەک بڵاو نەکراوەتەوە.</div>';
+        return;
+      }
+      el.innerHTML = items.map(p => `
+        <div class="row">
+          <span>#${p.id} — ${p.price.toLocaleString()} IQD (${p.sizes.join(", ")})</span>
+          <button class="mini-del" type="button" onclick="deleteItem('${p.id}')">سڕینەوە</button>
+        </div>
+      `).join("");
+    }
+
+    function deleteItem(id) {
+      items = items.filter(x => x.id !== id);
+      saveItems();
+      renderGrid();
+      renderAdminList();
+    }
+
+    document.getElementById("adminForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const img = document.getElementById("admImg").value.trim();
+      const price = Number(document.getElementById("admPrice").value);
+      const sizes = document.getElementById("admSizes").value.split(",").map(s => s.trim()).filter(Boolean);
+      if (!img || !price || !sizes.length) return;
+
+      items.unshift({
+        id: String(Date.now()).slice(-5),
+        img,
+        price,
+        sizes
+      });
+      saveItems();
+      e.target.reset();
+      document.getElementById("admSizes").value = "S,M,L,XL";
+      document.getElementById("admMsg").className = "msg ok";
+      document.getElementById("admMsg").textContent = "بڵاو کرایەوە.";
+      renderGrid();
+      renderAdminList();
+    });
 
     function renderGrid() {
       const grid = document.getElementById("grid");
-      grid.innerHTML = ITEMS.map(p => `
-        <article class="card" data-id="${p.id}">
+      if (!items.length) {
+        grid.innerHTML = '<div class="empty" style="grid-column:1/-1">لە Admin وێنەی جلەکانت زیاد بکە.</div>';
+        return;
+      }
+      grid.innerHTML = items.map(p => `
+        <article class="card">
           <div class="media">
             <img src="${p.img}" alt="CK7" loading="lazy" onerror="this.closest('.card').remove()" />
           </div>
@@ -103,7 +179,7 @@
     }
 
     function addBag(id) {
-      const p = ITEMS.find(x => x.id === id);
+      const p = items.find(x => x.id === id);
       if (!p) return;
       const size = document.getElementById(`sz-${id}`).value;
       const key = `${id}-${size}`;
