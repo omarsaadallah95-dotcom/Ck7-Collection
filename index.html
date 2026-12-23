@@ -3,69 +3,171 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CK7</title>
+  <title>CK7 — بڵاوکردنەوە و داواکردنی جلوبەرگ</title>
   <meta name="theme-color" content="#0f172a" />
   <style>
     :root { --bg:#0f172a; --card:#111827; --border:#1f2937; --text:#f8fafc; --muted:#94a3b8; --accent:#e11d48; --ok:#86efac; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:18px}
-    .wrap{width:100%;max-width:520px;background:var(--card);border:1px solid var(--border);border-radius:16px;padding:20px}
-    h1{margin:0 0 12px;font-size:26px;letter-spacing:.5px}
-    .trust{display:grid;gap:10px;margin-top:12px;font-size:13px;color:#cbd5e1}
-    .trust div{background:#0b1220;border:1px solid var(--border);padding:12px;border-radius:12px}
-    label{display:block;font-size:13px;color:#cbd5e1;margin-top:12px}
-    input,select{width:100%;margin-top:6px;padding:11px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:#fff}
-    button{margin-top:16px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:#fff;font-weight:700;cursor:pointer}
-    .muted{color:var(--muted);font-size:13px;margin-top:8px}
+    body{margin:0;background:var(--bg);color:var(--text)}
+    header{position:sticky;top:0;z-index:10;background:rgba(15,23,42,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--border);padding:14px 18px;display:flex;justify-content:space-between;align-items:center}
+    .brand{font-weight:800;font-size:20px}
+    main{max-width:980px;margin:auto;padding:18px}
+    .filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+    .chip{border:1px solid var(--border);background:#0b1220;color:#e2e8f0;padding:8px 12px;border-radius:999px;font-size:13px;cursor:pointer}
+    .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+    .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
+    .card{background:var(--card);border:1px solid var(--border);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:10px}
+    .photo{width:100%;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#0b1220;border:1px solid var(--border)}
+    .top-row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+    .tag{font-size:11px;padding:3px 9px;border-radius:999px;background:#1f2937;color:#fda4af;font-weight:700}
+    .price{font-weight:800;color:#f8fafc}
+    select,input{width:100%;padding:10px;border-radius:10px;border:1px solid var(--border);background:#0b1220;color:#fff}
+    button.primary{width:100%;border:0;border-radius:10px;padding:11px 14px;font-weight:700;background:var(--accent);color:#fff;cursor:pointer}
+    button.sec{border:1px solid var(--border);background:#1f2937;color:#fff;border-radius:10px;padding:9px 12px;font-weight:700;cursor:pointer}
+    .box{margin-top:18px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:16px}
+    .row{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid var(--border);font-size:14px}
+    .muted{color:var(--muted);font-size:13px}
     .ok{color:var(--ok);font-size:14px;margin-top:10px}
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <h1>CK7</h1>
-    <div class="trust">
-      <div><strong>متمانە و ئەمنیەت:</strong> تەنها ناو، مۆبایل و ناونیشان وەردەگیرێت؛ داوای پاسۆرد یان چوونەژوورەوەی بانک ناکەین.</div>
-      <div><strong>گۆڕین و گەڕاندنەوە:</strong> تا ٤٨ کاتژمێر بە مەرجی نەبەستن.</div>
-      <div><strong>پارەدان:</strong> پارەدان لە کاتی گەیاندن (COD) یان حەواڵەی فەرمی FastPay / FIB.</div>
+  <header>
+    <div class="brand">CK7</div>
+    <button class="sec" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
+      سەبەتە (<span id="cartCount">0</span>)
+    </button>
+  </header>
+
+  <main>
+    <div class="box" style="margin-top:0">
+      <strong>متمانە و ئەمنیەتی کڕیار</strong>
+      <div class="muted" style="margin-top:6px">
+        تەنها ناو، ژمارەی مۆبایل و ناونیشان وەردەگیرێت؛ داوای پاسۆرد ناکەین. گۆڕینی قیاس تا ٤٨ کاتژمێر بە مەرجی نەبەستن.
+      </div>
     </div>
 
-    <form id="ck7Form">
-      <label>ناوی سیانی
-        <input required name="customer_name" placeholder="ناوت بنووسە" />
-      </label>
-      <label>ژمارەی مۆبایل
-        <input required name="phone" placeholder="0750xxxxxxx" />
-      </label>
-      <label>ناونیشان
-        <input required name="address" placeholder="شار و گەڕەک" />
-      </label>
-      <label>شێوازی پارەدان
-        <select name="payment_method" id="paymentMethod" onchange="updateNote()">
-          <option value="cod">پارەدان لە کاتی گەیاندن (COD)</option>
-          <option value="fastpay">FastPay (بەبێ پاسۆرد)</option>
-          <option value="fib">First Iraqi Bank (بەبێ پاسۆرد)</option>
-        </select>
-      </label>
-      <div id="note" class="muted">پارەدان لە کاتی وەرگرتنی داواکاری دەکرێت.</div>
-      <button type="submit">تۆمارکردن</button>
-      <div id="msg" class="ok"></div>
-    </form>
-  </div>
+    <div class="filters" id="filters"></div>
+    <div class="grid" id="products"></div>
+
+    <div class="box" id="checkout">
+      <h3 style="margin-top:0">داواکردن</h3>
+      <div id="cartItems" class="muted">سەبەتە بەتاڵە.</div>
+      <div class="row" style="border:0;font-weight:800">
+        <span>کۆی گشتی</span>
+        <span id="cartTotal">0 IQD</span>
+      </div>
+
+      <form id="orderForm">
+        <label class="muted">ناوی سیانی
+          <input required name="customer_name" placeholder="ناوت بنووسە" style="margin-top:5px" />
+        </label>
+        <label class="muted" style="display:block;margin-top:10px">ژمارەی مۆبایل
+          <input required name="phone" placeholder="0750xxxxxxx" style="margin-top:5px" />
+        </label>
+        <label class="muted" style="display:block;margin-top:10px">ناونیشان
+          <input required name="address" placeholder="شار، گەڕەک، نزیک چییە" style="margin-top:5px" />
+        </label>
+        <label class="muted" style="display:block;margin-top:10px">شێوازی پارەدان
+          <select name="payment_method" id="paymentMethod" onchange="updateNote()" style="margin-top:5px">
+            <option value="cod">پارەدان لە کاتی گەیاندن (COD)</option>
+            <option value="fastpay">FastPay (بەبێ پاسۆرد)</option>
+            <option value="fib">First Iraqi Bank (بەبێ پاسۆرد)</option>
+          </select>
+        </label>
+        <div id="note" class="muted" style="margin-top:8px">پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.</div>
+        <button class="primary" type="submit" style="margin-top:14px">ناردنی داواکاری</button>
+        <div id="statusMsg" class="ok"></div>
+      </form>
+    </div>
+  </main>
 
   <script>
     const SUPABASE_URL = "";
     const SUPABASE_ANON_KEY = "";
 
+    // وێنەکانی خۆت لە فۆڵدەری images/ لەناو Ck7-Collection دابنێ
+    const PRODUCTS = [
+      { id: "kabo-1", category: "کابۆ", badge: "باشترین", title: "کابۆی کلاسیک CK7", sizes: ["30", "32", "34", "36"], price: 42000, img: "images/kabo.jpg" },
+      { id: "tshirt-1", category: "تیشێرت", badge: "باشترین", title: "تیشێرتی لۆکەی CK7", sizes: ["S", "M", "L", "XL"], price: 22000, img: "images/tshirt.jpg" },
+      { id: "kala-1", category: "کاڵا", badge: "نوێ", title: "کۆمەڵە کاڵای پاییزەی CK7", sizes: ["M", "L", "XL"], price: 55000, img: "images/kala.jpg" }
+    ];
+
+    const CATEGORIES = ["هەموو", "کابۆ", "تیشێرت", "کاڵا"];
+    let activeCat = "هەموو";
+    let cart = [];
+
+    function renderFilters() {
+      const el = document.getElementById("filters");
+      el.innerHTML = CATEGORIES.map(c => `
+        <button class="chip ${c === activeCat ? "active" : ""}" onclick="setCat('${c}')">${c}</button>
+      `).join("");
+    }
+
+    function setCat(c) {
+      activeCat = c;
+      renderFilters();
+      renderProducts();
+    }
+
+    function renderProducts() {
+      const list = activeCat === "هەموو" ? PRODUCTS : PRODUCTS.filter(p => p.category === activeCat);
+      const el = document.getElementById("products");
+      el.innerHTML = list.map(p => `
+        <div class="card">
+          <img class="photo" src="${p.img}" alt="${p.title}" onerror="this.style.display='none'" />
+          <div class="top-row">
+            <strong>${p.title}</strong>
+            <span class="tag">${p.badge}</span>
+          </div>
+          <div class="muted">جۆر: ${p.category}</div>
+          <div class="price">${p.price.toLocaleString()} IQD</div>
+          <select id="size-${p.id}">
+            ${p.sizes.map(s => `<option value="${s}">قیاس: ${s}</option>`).join("")}
+          </select>
+          <button class="primary" onclick="addToCart('${p.id}')">زیادکردن بۆ سەبەتە</button>
+        </div>
+      `).join("");
+    }
+
+    function addToCart(id) {
+      const p = PRODUCTS.find(x => x.id === id);
+      const size = document.getElementById(`size-${id}`).value;
+      const key = `${id}-${size}`;
+      const existing = cart.find(x => x.key === key);
+      if (existing) existing.qty += 1;
+      else cart.push({ key, id: p.id, title: p.title, category: p.category, size, price: p.price, qty: 1 });
+      renderCart();
+    }
+
+    function renderCart() {
+      document.getElementById("cartCount").textContent = cart.reduce((s, x) => s + x.qty, 0);
+      const el = document.getElementById("cartItems");
+      if (!cart.length) {
+        el.textContent = "سەبەتە بەتاڵە.";
+        document.getElementById("cartTotal").textContent = "0 IQD";
+        return;
+      }
+      el.innerHTML = cart.map(x => `
+        <div class="row">
+          <span>${x.title} (${x.category} — قیاس ${x.size}) × ${x.qty}</span>
+          <span>${(x.price * x.qty).toLocaleString()} IQD</span>
+        </div>
+      `).join("");
+      const total = cart.reduce((s, x) => s + x.price * x.qty, 0);
+      document.getElementById("cartTotal").textContent = total.toLocaleString() + " IQD";
+    }
+
     function updateNote() {
       const v = document.getElementById("paymentMethod").value;
       const el = document.getElementById("note");
-      if (v === "cod") el.textContent = "پارەدان لە کاتی وەرگرتنی داواکاری دەکرێت.";
+      if (v === "cod") el.textContent = "پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.";
       if (v === "fastpay") el.textContent = "حەواڵەی فەرمی CK7 لە FastPay دوای پشتڕاستکردنەوە.";
       if (v === "fib") el.textContent = "حەواڵەی فەرمی CK7 لە First Iraqi Bank دوای پشتڕاستکردنەوە.";
     }
 
-    document.getElementById("ck7Form").addEventListener("submit", async (e) => {
+    document.getElementById("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
+      if (!cart.length) return alert("سەرەتا جلێک زیاد بکە بۆ سەبەتە.");
       const fd = new FormData(e.target);
       const payload = {
         app_bundle: "com.omarsaadallah.ck7",
@@ -73,6 +175,8 @@
         phone: fd.get("phone"),
         address: fd.get("address"),
         payment_method: fd.get("payment_method"),
+        items: cart,
+        total_iqd: cart.reduce((s, x) => s + x.price * x.qty, 0),
         created_at: new Date().toISOString()
       };
 
@@ -88,15 +192,21 @@
           body: JSON.stringify(payload)
         });
         if (!res.ok) {
-          document.getElementById("msg").textContent = "هەڵە لە پاشەکەوتکردنی داتا لە Supabase.";
+          document.getElementById("statusMsg").textContent = "هەڵە لە ناردنی داواکاری لە Supabase.";
           return;
         }
       }
 
+      cart = [];
+      renderCart();
       e.target.reset();
       updateNote();
-      document.getElementById("msg").textContent = "تۆمار کرا.";
+      document.getElementById("statusMsg").textContent = "داواکارییەکەت تۆمار کرا.";
     });
+
+    renderFilters();
+    renderProducts();
+    renderCart();
   </script>
 </body>
 </html>
