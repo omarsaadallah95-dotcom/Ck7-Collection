@@ -5,13 +5,16 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CK7</title>
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg?v=2" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg?v=2" />
+  <link rel="icon" href="logo.jpg?v=3" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg?v=3" />
+  <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .brand{display:flex;align-items:center;gap:10px}
+    .brand-img{width:34px;height:34px;border-radius:999px;object-fit:cover;border:1px solid var(--line)}
     .logo{font-weight:900;font-size:22px;letter-spacing:2px}
     .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
@@ -58,7 +61,10 @@
 </head>
 <body>
   <header>
-    <div class="logo">CK7</div>
+    <div class="brand">
+      <img class="brand-img" src="logo.jpg?v=3" alt="CK7" onerror="this.style.display='none'" />
+      <div class="logo">CK7</div>
+    </div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
       <button class="btn light" type="button" onclick="openCheckout(true)">
@@ -437,7 +443,7 @@
       } catch {
         const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
         if (localOrders.length) renderOrders(localOrders);
-        else el.textContent = "هەڵە لە خوێندنەوەی ck7_orders.";
+        else el.textContent = "هەڵە لە خوێندنەوەی ck7_orders لە Supabase.";
       }
     }
 
@@ -461,7 +467,7 @@
     function addBag(id) {
       const p = products.find(x => String(x.id) === String(id));
       if (!p) return;
-      const size = document.getElementById(`sz-${id}`).value;
+      const size = document.getElementById(`sz-${id}`)?.value || "M";
       const key = `${p.id}-${size}`;
       const hit = bag.find(x => x.key === key);
       if (hit) hit.qty += 1; else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), qty: 1 });
