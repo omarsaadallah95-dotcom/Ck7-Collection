@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-title" content="CK7 Collection" />
   <meta name="application-name" content="CK7 Collection" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg.jpg?v=12" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=12" />
+  <link rel="icon" href="logo.jpg.jpg?v=13" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=13" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
@@ -38,7 +38,7 @@
     select,input{width:100%;min-width:0;max-width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:16px}
     .card select{padding:7px 8px}
     .add{margin-top:auto;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#18181b;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
-    .sheet{display:none;position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+    .sheet{display:none;position:fixed;inset:0;width:100vw;height:100dvh;z-index:950;background:rgba(0,0,0,.8);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
     .sheet.open{display:flex}
     .sheet-card{width:100%;max-width:540px;max-height:88dvh;overflow-y:auto;background:var(--card);border:1px solid #3f3f46;border-radius:16px;padding:16px}
     @media(min-width:640px){.sheet{align-items:center}}
@@ -48,7 +48,7 @@
     .msg{font-size:13px;margin-top:10px}
     .ok{color:var(--ok)}
     .err{color:var(--err)}
-    .toast{display:none;position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1100;background:#111114;color:var(--ok);border:1px solid #22c55e66;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+    .toast{display:none;position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1200;background:#111114;color:var(--ok);border:1px solid #22c55e66;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.55);white-space:nowrap}
     .toast.show{display:block}
     .admin-panel{display:none;margin:12px;background:var(--card);border:1px solid #3f3f46;border-radius:14px;padding:16px}
     .admin-panel.open{display:block}
@@ -90,7 +90,7 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-img" src="logo.jpg.jpg?v=12" alt="CK7 Collection" onerror="this.style.display='none'" />
+      <img class="brand-img" src="logo.jpg.jpg?v=13" alt="CK7 Collection" onerror="this.style.display='none'" />
       <div class="logo">CK7 Collection</div>
     </div>
     <div class="actions">
@@ -259,6 +259,7 @@
 
     function openCheckout() {
       document.getElementById("msg").textContent = "";
+      renderBag();
       document.getElementById("checkout").classList.add("open");
     }
     function closeCheckout() {
@@ -664,7 +665,7 @@
       localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(localOrders));
       bag = []; saveBag(); renderBag(); e.target.reset(); syncPay();
       closeCheckout();
-      showToast("داواکارییەکەت تۆمار کرا.");
+      showToast("داواکارییەکەت گەیشت و تۆمار کرا.");
       if (adminUnlocked && activeAdminTab === "orders") loadOrders();
     });
 
