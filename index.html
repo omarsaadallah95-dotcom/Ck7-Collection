@@ -14,8 +14,6 @@
     .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
     .btn.light{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
-    #ordersBtn{display:none}
-    body.admin-unlocked #ordersBtn{display:inline-flex;align-items:center;gap:4px}
     .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
     .cats::-webkit-scrollbar{display:none}
     .cat-btn{flex:0 0 auto;border:1px solid var(--line);background:#111114;color:var(--muted);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
@@ -31,7 +29,8 @@
     .price{font-weight:800;font-size:14px}
     select,input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:13px}
     .add{margin-top:auto;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#18181b;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-    .sheet{margin:8px 16px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .sheet{display:none;margin:8px 16px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .sheet.open{display:block}
     .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
     .sub{color:var(--muted);font-size:12px}
     .submit{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:14px;cursor:pointer}
@@ -57,34 +56,31 @@
     <div class="logo">CK7</div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
-      <button class="btn" id="ordersBtn" type="button" onclick="toggleOrdersPanel()">داواکارییەکان (<span id="ordersCount">0</span>)</button>
-      <button class="btn light" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
+      <button class="btn light" type="button" onclick="openCheckout(true)">
         BAG (<span id="bagCount">0</span>)
       </button>
     </div>
   </header>
 
-  <section class="admin-panel" id="ordersPanel">
-    <div class="admin-top">
-      <h3 style="margin:0">داواکارییەکان</h3>
-      <div style="display:flex;gap:8px">
-        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
-        <button class="btn" type="button" onclick="logoutAdmin()">چوونەدەرەوە</button>
-        <button class="btn" type="button" onclick="document.getElementById('ordersPanel').classList.remove('open')">داخستن</button>
-      </div>
-    </div>
-    <div id="ordersMsg" class="msg" style="margin-top:0;margin-bottom:8px"></div>
-    <div id="ordersList" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
-  </section>
-
   <section class="admin-panel" id="adminPanel">
     <div class="admin-top">
       <h3 style="margin:0">بڵاوکردنەوەی کاڵا (Admin)</h3>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="button" onclick="toggleOrdersSection()">داواکارییەکان (<span id="ordersCount">0</span>)</button>
         <button class="btn" type="button" onclick="logoutAdmin()">چوونەدەرەوە</button>
         <button class="btn" type="button" onclick="document.getElementById('adminPanel').classList.remove('open')">داخستن</button>
       </div>
     </div>
+
+    <div id="ordersSection" style="display:none;margin-bottom:16px;padding-bottom:12px;border-bottom:1px solid var(--line)">
+      <div class="admin-top" style="margin-bottom:6px">
+        <strong style="font-size:14px">داواکارییەکان</strong>
+        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
+      </div>
+      <div id="ordersMsg" class="msg" style="margin-top:0;margin-bottom:8px"></div>
+      <div id="ordersList" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
+    </div>
+
     <form id="adminForm" style="display:grid;gap:10px;margin-top:8px">
       <label class="sub">هەڵبژاردنی وێنە لە گەلەری
         <input id="admFile" type="file" accept="image/*" required style="margin-top:6px" />
@@ -111,7 +107,10 @@
   <main class="grid" id="grid"></main>
 
   <section class="sheet" id="checkout">
-    <h3 style="margin:0 0 10px">تەواوکردنی داواکاری</h3>
+    <div class="admin-top" style="margin-bottom:6px">
+      <h3 style="margin:0">تەواوکردنی داواکاری</h3>
+      <button class="btn" type="button" onclick="closeCheckout()">داخستن</button>
+    </div>
     <div id="bagList" class="sub">سەبەتە بەتاڵە.</div>
     <div class="row" style="border:0;font-weight:800">
       <span>کۆی گشتی</span>
@@ -151,6 +150,7 @@
     let activeCategory = "هەموو";
     let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
     let adminUnlocked = false;
+    let ordersOpen = false;
     let selectedFile = null;
 
     function escapeHtml(str = "") {
@@ -170,6 +170,16 @@
       localStorage.setItem(BAG_KEY, JSON.stringify(bag));
     }
 
+    function openCheckout(shouldScroll = false) {
+      const sheet = document.getElementById("checkout");
+      sheet.classList.add("open");
+      if (shouldScroll) sheet.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+
+    function closeCheckout() {
+      document.getElementById("checkout").classList.remove("open");
+    }
+
     function renderCategories() {
       const bar = document.getElementById("catBar");
       bar.innerHTML = CATEGORIES.map(cat => `
@@ -185,10 +195,6 @@
       renderGrid();
     }
 
-    function syncAdminUi() {
-      document.body.classList.toggle("admin-unlocked", adminUnlocked);
-    }
-
     function ensureAdminUnlocked() {
       if (adminUnlocked) return true;
       const pin = prompt("کۆدی Admin بنووسە:");
@@ -197,17 +203,16 @@
         return false;
       }
       adminUnlocked = true;
-      syncAdminUi();
       loadOrders();
       return true;
     }
 
     function logoutAdmin() {
       adminUnlocked = false;
+      ordersOpen = false;
       editingOrderId = null;
-      syncAdminUi();
+      document.getElementById("ordersSection").style.display = "none";
       document.getElementById("adminPanel").classList.remove("open");
-      document.getElementById("ordersPanel").classList.remove("open");
       document.getElementById("ordersList").textContent = "بۆ بینین کلیک لە نوێکردنەوە بکە.";
       document.getElementById("ordersCount").textContent = "0";
     }
@@ -215,8 +220,6 @@
     function toggleAdminPanel() {
       if (!ensureAdminUnlocked()) return;
       const adminPanel = document.getElementById("adminPanel");
-      const ordersPanel = document.getElementById("ordersPanel");
-      ordersPanel.classList.remove("open");
       adminPanel.classList.toggle("open");
       if (adminPanel.classList.contains("open")) {
         renderAdminList();
@@ -224,16 +227,12 @@
       }
     }
 
-    function toggleOrdersPanel() {
+    function toggleOrdersSection() {
       if (!ensureAdminUnlocked()) return;
-      const adminPanel = document.getElementById("adminPanel");
-      const ordersPanel = document.getElementById("ordersPanel");
-      adminPanel.classList.remove("open");
-      ordersPanel.classList.toggle("open");
-      if (ordersPanel.classList.contains("open")) {
-        loadOrders();
-        ordersPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      ordersOpen = !ordersOpen;
+      const sec = document.getElementById("ordersSection");
+      sec.style.display = ordersOpen ? "block" : "none";
+      if (ordersOpen) loadOrders();
     }
 
     document.getElementById("admCategory").addEventListener("change", (e) => {
@@ -621,6 +620,7 @@
       else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), qty: 1 });
       saveBag();
       renderBag();
+      openCheckout(false);
     }
 
     function changeQty(key, delta) {
@@ -715,7 +715,7 @@
       syncPay();
       msg.className = "msg ok";
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
-      if (adminUnlocked && document.getElementById("ordersPanel").classList.contains("open")) {
+      if (adminUnlocked && ordersOpen) {
         loadOrders();
       }
     });
