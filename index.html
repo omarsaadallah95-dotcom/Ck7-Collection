@@ -14,12 +14,17 @@
     .actions{display:flex;gap:8px;align-items:center}
     .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
     .btn.light{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+    .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
+    .cats::-webkit-scrollbar{display:none}
+    .cat-btn{flex:0 0 auto;border:1px solid var(--line);background:#111114;color:var(--muted);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+    .cat-btn.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px}
     @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
     .media{aspect-ratio:3/4;background:#18181b}
     .media img{width:100%;height:100%;object-fit:cover;display:block}
     .body{padding:10px;display:flex;flex-direction:column;gap:8px;flex:1}
+    .tag{align-self:flex-start;font-size:11px;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:2px 8px}
     .title{font-weight:700;font-size:14px;line-height:1.3}
     .price{font-weight:800;font-size:14px}
     select,input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:13px}
@@ -36,6 +41,8 @@
     .preview{width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:none;margin-top:8px}
     .mini-del{background:#27272a;color:#fca5a5;border:1px solid #3f3f46;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
+    .qty-controls{display:flex;gap:6px;align-items:center}
+    .qty-btn{background:#18181b;color:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
   </style>
 </head>
 <body>
@@ -56,6 +63,13 @@
         <input id="admFile" type="file" accept="image/*" required style="margin-top:6px" />
       </label>
       <img id="admPreview" class="preview" alt="Preview" />
+      <select id="admCategory" required>
+        <option value="بلوز">بلوز</option>
+        <option value="تیشێرت">تیشێرت</option>
+        <option value="قەمسەڵە">قەمسەڵە</option>
+        <option value="پانتۆڵ">پانتۆڵ</option>
+        <option value="پێڵاو">پێڵاو</option>
+      </select>
       <input id="admTitle" required placeholder="ناو یان وردەکاری (بۆ نموونە: تیشێرتی ڕەش CK7)" />
       <input id="admPrice" type="number" min="1" required placeholder="نرخ بە IQD (بۆ نموونە: 25000)" />
       <input id="admSizes" value="S,M,L,XL" required placeholder="قیاسەکان (S,M,L,XL)" />
@@ -64,6 +78,8 @@
     <div id="admList" style="margin-top:14px"></div>
     <div id="admMsg" class="msg"></div>
   </section>
+
+  <nav class="cats" id="catBar" aria-label="بەشەکانی کاڵا"></nav>
 
   <main class="grid" id="grid"></main>
 
@@ -96,16 +112,47 @@
     const SUPABASE_URL = "https://ebwcowfdhfysygepcehg.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVid2Nvd2ZkaGZ5c3lnZXBjZWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDU3ODUsImV4cCI6MjExMzYyMTc4NX0.Exj3K-lUARAQkmqWWFgCx-iubgBa75PaqxFWPIKF220";
     const BUCKET = "Ck7";
-    const ADMIN_PIN = "7777"; // کۆدی Adminـی خۆت لێرە بگۆڕە
+    const ADMIN_PIN = "7777";
     const LOCAL_KEY = "ck7_products_local_v1";
+    const BAG_KEY = "ck7_bag_v1";
+    const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
 
     let products = [];
-    let bag = [];
+    let activeCategory = "هەموو";
+    let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
     let adminUnlocked = false;
     let selectedFile = null;
 
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
     function hasSupabase() {
       return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    function saveBag() {
+      localStorage.setItem(BAG_KEY, JSON.stringify(bag));
+    }
+
+    function renderCategories() {
+      const bar = document.getElementById("catBar");
+      bar.innerHTML = CATEGORIES.map(cat => `
+        <button class="cat-btn ${activeCategory === cat ? "active" : ""}" type="button" onclick="selectCategory('${escapeHtml(cat)}')">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+    }
+
+    function selectCategory(cat) {
+      activeCategory = cat;
+      renderCategories();
+      renderGrid();
     }
 
     function toggleAdmin() {
@@ -118,6 +165,15 @@
       panel.classList.toggle("open");
       renderAdminList();
     }
+
+    document.getElementById("admCategory").addEventListener("change", (e) => {
+      const sizesInput = document.getElementById("admSizes");
+      if (e.target.value === "پێڵاو" && sizesInput.value === "S,M,L,XL") {
+        sizesInput.value = "40,41,42,43,44";
+      } else if (e.target.value !== "پێڵاو" && sizesInput.value === "40,41,42,43,44") {
+        sizesInput.value = "S,M,L,XL";
+      }
+    });
 
     document.getElementById("admFile").addEventListener("change", (e) => {
       selectedFile = e.target.files?.[0] || null;
@@ -193,10 +249,11 @@
       admMsg.className = "msg";
       if (!selectedFile) return;
 
+      const category = document.getElementById("admCategory").value;
       const title = document.getElementById("admTitle").value.trim();
       const price = Number(document.getElementById("admPrice").value);
       const sizes = document.getElementById("admSizes").value.split(",").map(s => s.trim()).filter(Boolean);
-      if (!title || !price || !sizes.length) return;
+      if (!category || !title || !price || !sizes.length) return;
 
       admMsg.textContent = "خەریکە بڵاو دەبێتەوە...";
 
@@ -214,6 +271,7 @@
             },
             body: JSON.stringify({
               app_bundle: "com.omarsaadallah.ck7",
+              category,
               title,
               price_iqd: price,
               sizes,
@@ -228,13 +286,14 @@
             r.onload = () => resolve(r.result);
             r.readAsDataURL(blob);
           });
-          products.unshift({ id: String(Date.now()), title, price_iqd: price, sizes, image_url: dataUrl });
+          products.unshift({ id: String(Date.now()), category, title, price_iqd: price, sizes, image_url: dataUrl });
           localStorage.setItem(LOCAL_KEY, JSON.stringify(products));
           renderGrid();
           renderAdminList();
         }
 
         e.target.reset();
+        document.getElementById("admCategory").value = "بلوز";
         document.getElementById("admSizes").value = "S,M,L,XL";
         document.getElementById("admPreview").style.display = "none";
         selectedFile = null;
@@ -242,21 +301,32 @@
         admMsg.textContent = "بڵاو کرایەوە.";
       } catch {
         admMsg.className = "msg err";
-        admMsg.textContent = "هەڵە لە بڵاوکردنەوە (Storage/RLSـی Supabase بپشکنە).";
+        admMsg.textContent = "هەڵە لە بڵاوکردنەوە (ستوونی category و Storage/RLSـی Supabase بپشکنە).";
       }
     });
 
     async function deleteProduct(id) {
+      if (!confirm("دڵنیایت لە سڕینەوەی ئەم کاڵایە؟")) return;
+      const admMsg = document.getElementById("admMsg");
       if (hasSupabase()) {
-        await fetch(`${SUPABASE_URL}/rest/v1/ck7_products?id=eq.${encodeURIComponent(id)}`, {
-          method: "DELETE",
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          }
-        });
-        await loadProducts();
-        return;
+        try {
+          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_products?id=eq.${encodeURIComponent(id)}`, {
+            method: "DELETE",
+            headers: {
+              "apikey": SUPABASE_ANON_KEY,
+              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+            }
+          });
+          if (!res.ok) throw new Error();
+          await loadProducts();
+          admMsg.className = "msg ok";
+          admMsg.textContent = "سڕایەوە.";
+          return;
+        } catch {
+          admMsg.className = "msg err";
+          admMsg.textContent = "هەڵە لە سڕینەوە لە Supabase.";
+          return;
+        }
       }
       products = products.filter(p => String(p.id) !== String(id));
       localStorage.setItem(LOCAL_KEY, JSON.stringify(products));
@@ -272,30 +342,35 @@
       }
       el.innerHTML = products.map(p => `
         <div class="row">
-          <span>${p.title} — ${Number(p.price_iqd).toLocaleString()} IQD</span>
-          <button class="mini-del" type="button" onclick="deleteProduct('${p.id}')">سڕینەوە</button>
+          <span>[${escapeHtml(p.category || "تیشێرت")}] ${escapeHtml(p.title)} — ${Number(p.price_iqd).toLocaleString()} IQD</span>
+          <button class="mini-del" type="button" onclick="deleteProduct('${escapeHtml(p.id)}')">سڕینەوە</button>
         </div>
       `).join("");
     }
 
     function renderGrid() {
       const grid = document.getElementById("grid");
-      if (!products.length) {
-        grid.innerHTML = '<div class="empty" style="grid-column:1/-1">هێشتا کاڵا بڵاو نەکراوەتەوە.</div>';
+      const filtered = activeCategory === "هەموو"
+        ? products
+        : products.filter(p => (p.category || "تیشێرت") === activeCategory);
+
+      if (!filtered.length) {
+        grid.innerHTML = '<div class="empty" style="grid-column:1/-1">لەم بەشەدا هێشتا کاڵا بڵاو نەکراوەتەوە.</div>';
         return;
       }
-      grid.innerHTML = products.map(p => `
+      grid.innerHTML = filtered.map(p => `
         <article class="card">
           <div class="media">
-            <img src="${p.image_url}" alt="${p.title}" loading="lazy" />
+            <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" />
           </div>
           <div class="body">
-            <div class="title">${p.title}</div>
+            <span class="tag">${escapeHtml(p.category || "تیشێرت")}</span>
+            <div class="title">${escapeHtml(p.title)}</div>
             <div class="price">${Number(p.price_iqd).toLocaleString()} IQD</div>
-            <select id="sz-${p.id}">
-              ${(p.sizes || ["S","M","L","XL"]).map(s => `<option value="${s}">${s}</option>`).join("")}
+            <select id="sz-${escapeHtml(p.id)}">
+              ${(p.sizes || ["S","M","L","XL"]).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
             </select>
-            <button class="add" type="button" onclick="addBag('${p.id}')">Add to Bag</button>
+            <button class="add" type="button" onclick="addBag('${escapeHtml(p.id)}')">Add to Bag</button>
           </div>
         </article>
       `).join("");
@@ -308,7 +383,17 @@
       const key = `${p.id}-${size}`;
       const hit = bag.find(x => x.key === key);
       if (hit) hit.qty += 1;
-      else bag.push({ key, id: p.id, title: p.title, size, price: Number(p.price_iqd), qty: 1 });
+      else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), qty: 1 });
+      saveBag();
+      renderBag();
+    }
+
+    function changeQty(key, delta) {
+      const hit = bag.find(x => x.key === key);
+      if (!hit) return;
+      hit.qty += delta;
+      if (hit.qty <= 0) bag = bag.filter(x => x.key !== key);
+      saveBag();
       renderBag();
     }
 
@@ -322,8 +407,13 @@
       }
       el.innerHTML = bag.map(x => `
         <div class="row">
-          <span>${x.title} (${x.size}) × ${x.qty}</span>
-          <span>${(x.price * x.qty).toLocaleString()} IQD</span>
+          <span>${escapeHtml(x.title)} (${escapeHtml(x.size)})</span>
+          <div class="qty-controls">
+            <button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}', -1)">-</button>
+            <span>${x.qty}</span>
+            <button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}', 1)">+</button>
+            <span style="margin-right:6px">${(x.price * x.qty).toLocaleString()} IQD</span>
+          </div>
         </div>
       `).join("");
       const total = bag.reduce((s, x) => s + x.price * x.qty, 0);
@@ -381,6 +471,7 @@
         return;
       }
       bag = [];
+      saveBag();
       renderBag();
       e.target.reset();
       syncPay();
@@ -388,6 +479,7 @@
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
     });
 
+    renderCategories();
     loadProducts();
     renderBag();
   </script>
