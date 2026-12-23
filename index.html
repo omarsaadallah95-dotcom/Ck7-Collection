@@ -7,11 +7,11 @@
   <meta name="apple-mobile-web-app-title" content="CK7 Collection" />
   <meta name="application-name" content="CK7 Collection" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg.jpg?v=13" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=13" />
+  <link rel="icon" href="logo.jpg.jpg?v=14" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=14" />
   <link rel="manifest" href="manifest.json" />
   <style>
-    :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
+    :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; --offer:#c8ff2e; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
     html,body{margin:0;padding:0;width:100%;overflow-x:hidden;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:11px 14px;display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -22,6 +22,8 @@
     .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
     .btn.light{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
     .btn.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+    .offer-pill{display:inline-flex;align-items:center;gap:8px;background:#1d1f24;color:#fff;border:1px solid #3f3f46;border-radius:999px;padding:6px 12px 6px 8px;font-size:12px;font-weight:800;cursor:pointer}
+    .offer-tag{background:var(--offer);color:#09090b;border-radius:6px;padding:2px 7px;font-weight:900;font-size:11px}
     .cats{display:flex;gap:8px;overflow-x:auto;padding:11px 12px 2px;scrollbar-width:none}
     .cats::-webkit-scrollbar{display:none}
     .cat-btn{flex:0 0 auto;border:1px solid var(--line);background:#111114;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer}
@@ -45,6 +47,7 @@
     .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
     .sub{color:var(--muted);font-size:12px}
     .submit{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:14px;cursor:pointer}
+    .cancel-order{margin-top:8px;width:100%;padding:10px;border-radius:10px;border:1px solid #3f3f46;background:#18181b;color:#fca5a5;font-weight:800;font-size:13px;cursor:pointer}
     .msg{font-size:13px;margin-top:10px}
     .ok{color:var(--ok)}
     .err{color:var(--err)}
@@ -90,10 +93,14 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-img" src="logo.jpg.jpg?v=13" alt="CK7 Collection" onerror="this.style.display='none'" />
+      <img class="brand-img" src="logo.jpg.jpg?v=14" alt="CK7 Collection" onerror="this.style.display='none'" />
       <div class="logo">CK7 Collection</div>
     </div>
     <div class="actions">
+      <button class="offer-pill" type="button" onclick="openOrdersFromHeader()">
+        <span class="offer-tag">داواکارییەکان</span>
+        <span id="headerOrdersCount">0</span>
+      </button>
       <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
       <button class="btn light" type="button" onclick="openCheckout()">
         BAG (<span id="bagCount">0</span>)
@@ -196,6 +203,7 @@
         </div>
         <div id="payNote" class="sub" style="margin-top:8px">پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.</div>
         <button class="submit" type="submit">ناردنی داواکاری</button>
+        <button class="cancel-order" type="button" onclick="cancelCheckoutOrder()">داخستنی داواکاری</button>
         <div id="msg" class="msg"></div>
       </form>
     </div>
@@ -265,6 +273,20 @@
     function closeCheckout() {
       document.getElementById("checkout").classList.remove("open");
     }
+    function cancelCheckoutOrder() {
+      document.getElementById("orderForm").reset();
+      syncPay();
+      closeCheckout();
+      showToast("داواکاری داخرا.");
+    }
+
+    function openOrdersFromHeader() {
+      if (!ensureAdminUnlocked()) return;
+      const adminPanel = document.getElementById("adminPanel");
+      adminPanel.classList.add("open");
+      switchAdminTab("orders");
+      adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
 
     function renderCategories() {
       document.getElementById("catBar").innerHTML = CATEGORIES.map(cat =>
@@ -304,6 +326,7 @@
       document.getElementById("adminPanel").classList.remove("open");
       document.getElementById("ordersList").textContent = "بۆ بینین کلیک لە نوێکردنەوە بکە.";
       document.getElementById("ordersCount").textContent = "0";
+      document.getElementById("headerOrdersCount").textContent = "0";
     }
 
     function toggleAdminPanel() {
@@ -476,6 +499,7 @@
     function renderOrders(orders) {
       ordersCache = Array.isArray(orders) ? orders : [];
       document.getElementById("ordersCount").textContent = ordersCache.length;
+      document.getElementById("headerOrdersCount").textContent = ordersCache.length;
       const el = document.getElementById("ordersList");
       if (!ordersCache.length) { el.textContent = "هیچ داواکارییەک لە ck7_orders نییە."; return; }
       el.innerHTML = ordersCache.map((o, idx) => {
