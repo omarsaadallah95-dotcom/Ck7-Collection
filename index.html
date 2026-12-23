@@ -38,6 +38,10 @@
     .err{color:var(--err)}
     .admin-panel{display:none;margin:14px 16px;background:var(--card);border:1px solid #3f3f46;border-radius:14px;padding:16px}
     .admin-panel.open{display:block}
+    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+    .admin-tabs{display:flex;gap:8px;flex-wrap:wrap}
+    .admin-tab{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
+    .admin-tab.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
     .preview{width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:none;margin-top:8px}
     .mini-del{background:#27272a;color:#fca5a5;border:1px solid #3f3f46;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
@@ -50,45 +54,50 @@
     <div class="logo">CK7</div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdmin()">Admin</button>
-      <button class="btn" type="button" onclick="openOrdersPanel()">داواکارییەکان (<span id="ordersCount">0</span>)</button>
       <button class="btn light" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
         BAG (<span id="bagCount">0</span>)
       </button>
     </div>
   </header>
 
-  <section class="admin-panel" id="ordersPanel">
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-      <h3 style="margin:0">داواکارییەکان (Orders)</h3>
-      <div style="display:flex;gap:8px">
-        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
-        <button class="btn" type="button" onclick="document.getElementById('ordersPanel').classList.remove('open')">داخستن</button>
-      </div>
-    </div>
-    <div id="ordersList" style="margin-top:10px" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
-  </section>
-
   <section class="admin-panel" id="adminPanel">
-    <h3 style="margin:0">بڵاوکردنەوەی کاڵا (Admin)</h3>
-    <form id="adminForm" style="display:grid;gap:10px;margin-top:12px">
-      <label class="sub">هەڵبژاردنی وێنە لە گەلەری
-        <input id="admFile" type="file" accept="image/*" required style="margin-top:6px" />
-      </label>
-      <img id="admPreview" class="preview" alt="Preview" />
-      <select id="admCategory" required>
-        <option value="بلوز">بلوز</option>
-        <option value="تیشێرت">تیشێرت</option>
-        <option value="قەمسەڵە">قەمسەڵە</option>
-        <option value="پانتۆڵ">پانتۆڵ</option>
-        <option value="پێڵاو">پێڵاو</option>
-      </select>
-      <input id="admTitle" required placeholder="ناو یان وردەکاری (بۆ نموونە: تیشێرتی ڕەش CK7)" />
-      <input id="admPrice" type="number" min="1" required placeholder="نرخ بە IQD (بۆ نموونە: 25000)" />
-      <input id="admSizes" value="S,M,L,XL" required placeholder="قیاسەکان (S,M,L,XL)" />
-      <button class="submit" type="submit" style="margin-top:2px">بڵاوکردنەوە</button>
-    </form>
-    <div id="admList" style="margin-top:14px"></div>
-    <div id="admMsg" class="msg"></div>
+    <div class="admin-top">
+      <div class="admin-tabs">
+        <button class="admin-tab active" id="tabProducts" type="button" onclick="switchAdminTab('products')">بڵاوکردنەوەی کاڵا</button>
+        <button class="admin-tab" id="tabOrders" type="button" onclick="switchAdminTab('orders')">داواکارییەکان (<span id="ordersCount">0</span>)</button>
+      </div>
+      <button class="btn" type="button" onclick="document.getElementById('adminPanel').classList.remove('open')">داخستن</button>
+    </div>
+
+    <div id="adminProductsView">
+      <form id="adminForm" style="display:grid;gap:10px;margin-top:8px">
+        <label class="sub">هەڵبژاردنی وێنە لە گەلەری
+          <input id="admFile" type="file" accept="image/*" required style="margin-top:6px" />
+        </label>
+        <img id="admPreview" class="preview" alt="Preview" />
+        <select id="admCategory" required>
+          <option value="بلوز">بلوز</option>
+          <option value="تیشێرت">تیشێرت</option>
+          <option value="قەمسەڵە">قەمسەڵە</option>
+          <option value="پانتۆڵ">پانتۆڵ</option>
+          <option value="پێڵاو">پێڵاو</option>
+        </select>
+        <input id="admTitle" required placeholder="ناو یان وردەکاری (بۆ نموونە: تیشێرتی ڕەش CK7)" />
+        <input id="admPrice" type="number" min="1" required placeholder="نرخ بە IQD (بۆ نموونە: 25000)" />
+        <input id="admSizes" value="S,M,L,XL" required placeholder="قیاسەکان (S,M,L,XL)" />
+        <button class="submit" type="submit" style="margin-top:2px">بڵاوکردنەوە</button>
+      </form>
+      <div id="admList" style="margin-top:14px"></div>
+      <div id="admMsg" class="msg"></div>
+    </div>
+
+    <div id="adminOrdersView" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:8px">
+        <h3 style="margin:0">داواکارییەکان (Orders)</h3>
+        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
+      </div>
+      <div id="ordersList" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
+    </div>
   </section>
 
   <nav class="cats" id="catBar" aria-label="بەشەکانی کاڵا"></nav>
@@ -179,22 +188,22 @@
       return true;
     }
 
-    function toggleAdmin() {
-      if (!ensureAdminUnlocked()) return;
-      const adminPanel = document.getElementById("adminPanel");
-      const ordersPanel = document.getElementById("ordersPanel");
-      ordersPanel.classList.remove("open");
-      adminPanel.classList.toggle("open");
-      renderAdminList();
+    function switchAdminTab(tab) {
+      const isOrders = tab === "orders";
+      document.getElementById("tabProducts").classList.toggle("active", !isOrders);
+      document.getElementById("tabOrders").classList.toggle("active", isOrders);
+      document.getElementById("adminProductsView").style.display = isOrders ? "none" : "block";
+      document.getElementById("adminOrdersView").style.display = isOrders ? "block" : "none";
+      if (isOrders) loadOrders();
+      else renderAdminList();
     }
 
-    function openOrdersPanel() {
+    function toggleAdmin() {
       if (!ensureAdminUnlocked()) return;
-      const adminPanel = document.getElementById("adminPanel");
-      const ordersPanel = document.getElementById("ordersPanel");
-      adminPanel.classList.remove("open");
-      ordersPanel.classList.toggle("open");
-      if (ordersPanel.classList.contains("open")) {
+      const panel = document.getElementById("adminPanel");
+      panel.classList.toggle("open");
+      if (panel.classList.contains("open")) {
+        renderAdminList();
         loadOrders();
       }
     }
@@ -567,7 +576,7 @@
       syncPay();
       msg.className = "msg ok";
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
-      if (adminUnlocked && document.getElementById("ordersPanel").classList.contains("open")) {
+      if (adminUnlocked && document.getElementById("adminPanel").classList.contains("open")) {
         loadOrders();
       }
     });
