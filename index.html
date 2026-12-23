@@ -11,7 +11,7 @@
     body{margin:0;background:var(--bg);color:var(--text)}
     header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     .logo{font-weight:900;font-size:22px;letter-spacing:2px}
-    .actions{display:flex;gap:8px;align-items:center}
+    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
     .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
     .btn.light{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
     .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
@@ -50,11 +50,23 @@
     <div class="logo">CK7</div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdmin()">Admin</button>
+      <button class="btn" type="button" onclick="openOrdersPanel()">داواکارییەکان (<span id="ordersCount">0</span>)</button>
       <button class="btn light" type="button" onclick="document.getElementById('checkout').scrollIntoView({behavior:'smooth'})">
         BAG (<span id="bagCount">0</span>)
       </button>
     </div>
   </header>
+
+  <section class="admin-panel" id="ordersPanel">
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+      <h3 style="margin:0">داواکارییەکان (Orders)</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
+        <button class="btn" type="button" onclick="document.getElementById('ordersPanel').classList.remove('open')">داخستن</button>
+      </div>
+    </div>
+    <div id="ordersList" style="margin-top:10px" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
+  </section>
 
   <section class="admin-panel" id="adminPanel">
     <h3 style="margin:0">بڵاوکردنەوەی کاڵا (Admin)</h3>
@@ -77,14 +89,6 @@
     </form>
     <div id="admList" style="margin-top:14px"></div>
     <div id="admMsg" class="msg"></div>
-
-    <div style="margin-top:18px;border-top:1px solid var(--line);padding-top:14px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <h3 style="margin:0">داواکارییەکان (Orders)</h3>
-        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
-      </div>
-      <div id="ordersList" style="margin-top:10px" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
-    </div>
   </section>
 
   <nav class="cats" id="catBar" aria-label="بەشەکانی کاڵا"></nav>
@@ -164,16 +168,33 @@
       renderGrid();
     }
 
-    function toggleAdmin() {
-      const panel = document.getElementById("adminPanel");
-      if (!adminUnlocked) {
-        const pin = prompt("کۆدی Admin بنووسە:");
-        if (pin !== ADMIN_PIN) return alert("کۆد هەڵەیە.");
-        adminUnlocked = true;
+    function ensureAdminUnlocked() {
+      if (adminUnlocked) return true;
+      const pin = prompt("کۆدی Admin بنووسە:");
+      if (pin !== ADMIN_PIN) {
+        alert("کۆد هەڵەیە.");
+        return false;
       }
-      panel.classList.toggle("open");
+      adminUnlocked = true;
+      return true;
+    }
+
+    function toggleAdmin() {
+      if (!ensureAdminUnlocked()) return;
+      const adminPanel = document.getElementById("adminPanel");
+      const ordersPanel = document.getElementById("ordersPanel");
+      ordersPanel.classList.remove("open");
+      adminPanel.classList.toggle("open");
       renderAdminList();
-      if (panel.classList.contains("open")) {
+    }
+
+    function openOrdersPanel() {
+      if (!ensureAdminUnlocked()) return;
+      const adminPanel = document.getElementById("adminPanel");
+      const ordersPanel = document.getElementById("ordersPanel");
+      adminPanel.classList.remove("open");
+      ordersPanel.classList.toggle("open");
+      if (ordersPanel.classList.contains("open")) {
         loadOrders();
       }
     }
@@ -361,6 +382,7 @@
     }
 
     function renderOrders(orders) {
+      document.getElementById("ordersCount").textContent = orders.length;
       const el = document.getElementById("ordersList");
       if (!orders.length) {
         el.textContent = "هیچ داواکارییەک لە ck7_orders نییە.";
@@ -407,6 +429,7 @@
         if (localOrders.length) {
           renderOrders(localOrders);
         } else {
+          document.getElementById("ordersCount").textContent = "0";
           el.textContent = "هەڵە لە خوێندنەوەی ck7_orders (RLSـی SELECT بپشکنە).";
         }
       }
@@ -544,7 +567,7 @@
       syncPay();
       msg.className = "msg ok";
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
-      if (adminUnlocked && document.getElementById("adminPanel").classList.contains("open")) {
+      if (adminUnlocked && document.getElementById("ordersPanel").classList.contains("open")) {
         loadOrders();
       }
     });
