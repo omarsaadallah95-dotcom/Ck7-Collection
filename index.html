@@ -484,8 +484,11 @@
     }
 
     function getProductSizes(p) {
-      if (Array.isArray(p.sizes) && p.sizes.length) return p.sizes;
-      return p.category === "پێڵاو" ? ["40", "41", "42", "43", "44"] : DEFAULT_CLOTHES_SIZES;
+      if (p.category === "پێڵاو") {
+        return Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["40", "41", "42", "43", "44"];
+      }
+      const base = Array.isArray(p.sizes) && p.sizes.length ? p.sizes : ["S", "M", "L", "XL"];
+      return [...new Set([...base, "XXL", "XXXL"])];
     }
 
     function renderGrid() {
