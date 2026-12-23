@@ -8,16 +8,17 @@
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
     *{box-sizing:border-box;font-family:system-ui,-apple-system,sans-serif}
-    body{margin:0;background:var(--bg);color:var(--text)}
+    body{margin:0;background:var(--bg);color:var(--text);padding-bottom:84px}
     header{position:sticky;top:0;z-index:20;background:rgba(9,9,11,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);padding:12px 16px;display:flex;align-items:center;justify-content:space-between;gap:10px}
     .logo{font-weight:900;font-size:22px;letter-spacing:2px}
-    .actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
-    .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:8px 13px;font-weight:700;font-size:12px;cursor:pointer}
+    .btn{border:1px solid var(--line);background:#18181b;color:#fff;border-radius:999px;padding:7px 13px;font-weight:700;font-size:12px;cursor:pointer}
     .btn.light{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+
     .cats{display:flex;gap:8px;overflow-x:auto;padding:12px 16px 2px;scrollbar-width:none}
     .cats::-webkit-scrollbar{display:none}
     .cat-btn{flex:0 0 auto;border:1px solid var(--line);background:#111114;color:var(--muted);border-radius:999px;padding:7px 14px;font-size:12px;font-weight:700;cursor:pointer}
     .cat-btn.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
+
     .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;padding:14px 16px}
     @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
@@ -29,22 +30,19 @@
     .price{font-weight:800;font-size:14px}
     select,input{width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:13px}
     .add{margin-top:auto;width:100%;padding:10px;border-radius:8px;border:1px solid var(--line);background:#18181b;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
-    .sheet{display:none;margin:8px 16px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-    .sheet.open{display:block}
+
+    .panel{display:none;margin:14px 16px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+    .panel.open{display:block}
+    .panel-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
     .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
     .sub{color:var(--muted);font-size:12px}
     .submit{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:14px;cursor:pointer}
     .msg{font-size:13px;margin-top:10px}
     .ok{color:var(--ok)}
     .err{color:var(--err)}
-    .admin-panel{display:none;margin:14px 16px;background:var(--card);border:1px solid #3f3f46;border-radius:14px;padding:16px}
-    .admin-panel.open{display:block}
-    .admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
     .preview{width:100%;max-height:260px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:none;margin-top:8px}
     .mini-del{background:#27272a;color:#fca5a5;border:1px solid #3f3f46;border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
     .mini-edit{background:#18181b;color:#fafafa;border:1px solid var(--line);border-radius:8px;padding:6px 10px;font-size:12px;cursor:pointer}
-    .orders-section{display:none;margin-top:12px;margin-bottom:16px;padding:14px;background:#0c0c0f;border:1px solid var(--line);border-radius:12px}
-    .orders-section.open{display:block}
     .order-box{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
     .order-box:last-child{border-bottom:0;padding-bottom:0}
     .order-actions{display:flex;gap:8px;flex-wrap:wrap}
@@ -52,80 +50,40 @@
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
     .qty-controls{display:flex;gap:6px;align-items:center}
     .qty-btn{background:#18181b;color:#fff;border:1px solid var(--line);border-radius:6px;padding:2px 8px;cursor:pointer}
+
+    /* بارى بەشەکان لە خوارەوە (شێوەی ئایکۆن + ناو) */
+    .dock{position:fixed;bottom:0;left:0;right:0;z-index:30;background:rgba(12,15,14,.95);backdrop-filter:blur(12px);border-top:1px solid var(--line);padding:8px 10px;display:flex;justify-content:space-around;align-items:center;gap:6px}
+    .dock-btn{flex:1;max-width:130px;position:relative;background:transparent;border:1px solid transparent;color:var(--muted);border-radius:14px;padding:6px 6px;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;font-size:11px;font-weight:700}
+    .dock-btn svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+    .dock-btn.active{background:#18181b;border-color:#3f3f46;color:#fff;box-shadow:0 0 0 1px rgba(134,239,172,.25)}
+    .dock-btn.admin-only{display:none}
+    body.admin-unlocked .dock-btn.admin-only{display:flex}
+    .badge{position:absolute;top:2px;left:18%;background:#fff;color:#09090b;border-radius:999px;padding:0 5px;font-size:10px;font-weight:900;line-height:16px}
   </style>
 </head>
 <body>
   <header>
     <div class="logo">CK7</div>
-    <div class="actions">
-      <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
-      <button class="btn light" type="button" onclick="openCheckout(true)">
-        BAG (<span id="bagCount">0</span>)
-      </button>
-    </div>
+    <button class="btn" id="adminLockBtn" type="button" onclick="handleAdminClick()">Admin</button>
   </header>
 
-  <section class="admin-panel" id="adminPanel">
-    <div class="admin-top">
-      <h3 style="margin:0">بڵاوکردنەوەی کاڵا (Admin)</h3>
-      <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="btn" id="ordersToggleBtn" type="button" onclick="toggleOrdersSection()">داواکارییەکان (<span id="ordersCount">0</span>)</button>
-        <button class="btn" type="button" onclick="logoutAdmin()">چوونەدەرەوە</button>
-        <button class="btn" type="button" onclick="document.getElementById('adminPanel').classList.remove('open')">داخستن</button>
-      </div>
-    </div>
+  <!-- بەشی ١: کاڵاکان -->
+  <div id="shopView">
+    <nav class="cats" id="catBar" aria-label="بەشەکانی کاڵا"></nav>
+    <main class="grid" id="grid"></main>
+  </div>
 
-    <!-- بەشی سەربەخۆی داواکارییەکان (تەنها لە ناو Admin دوای کۆدی 0909) -->
-    <div class="orders-section" id="ordersSection">
-      <div class="admin-top" style="margin-bottom:8px">
-        <h4 style="margin:0">داواکارییەکان</h4>
-        <div style="display:flex;gap:8px">
-          <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
-          <button class="btn" type="button" onclick="closeOrdersSection()">داخستن</button>
-        </div>
-      </div>
-      <div id="ordersMsg" class="msg" style="margin-top:0;margin-bottom:8px"></div>
-      <div id="ordersList" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
-    </div>
-
-    <div id="adminUploadSection">
-      <form id="adminForm" style="display:grid;gap:10px;margin-top:8px">
-        <label class="sub">هەڵبژاردنی وێنە لە گەلەری
-          <input id="admFile" type="file" accept="image/*" required style="margin-top:6px" />
-        </label>
-        <img id="admPreview" class="preview" alt="Preview" />
-        <select id="admCategory" required>
-          <option value="بلوز">بلوز</option>
-          <option value="تیشێرت">تیشێرت</option>
-          <option value="قەمسەڵە">قەمسەڵە</option>
-          <option value="پانتۆڵ">پانتۆڵ</option>
-          <option value="پێڵاو">پێڵاو</option>
-        </select>
-        <input id="admTitle" required placeholder="ناو یان وردەکاری (بۆ نموونە: تیشێرتی ڕەش CK7)" />
-        <input id="admPrice" type="number" min="1" required placeholder="نرخ بە IQD (بۆ نموونە: 25000)" />
-        <input id="admSizes" value="S,M,L,XL" required placeholder="قیاسەکان (S,M,L,XL)" />
-        <button class="submit" type="submit" style="margin-top:2px">بڵاوکردنەوە</button>
-      </form>
-      <div id="admList" style="margin-top:14px"></div>
-      <div id="admMsg" class="msg"></div>
-    </div>
-  </section>
-
-  <nav class="cats" id="catBar" aria-label="بەشەکانی کاڵا"></nav>
-
-  <main class="grid" id="grid"></main>
-
-  <section class="sheet" id="checkout">
-    <div class="admin-top" style="margin-bottom:6px">
-      <h3 style="margin:0">تەواوکردنی داواکاری</h3>
-      <button class="btn" type="button" onclick="closeCheckout()">داخستن</button>
+  <!-- بەشی ٢: BAG و تەواوکردنی داواکاری -->
+  <section class="panel" id="bagView">
+    <div class="panel-top">
+      <h3 style="margin:0">BAG و تەواوکردنی داواکاری</h3>
+      <button class="btn" type="button" onclick="switchTab('shop')">گەڕانەوە</button>
     </div>
     <div id="bagList" class="sub">سەبەتە بەتاڵە.</div>
     <div class="row" style="border:0;font-weight:800">
       <span>کۆی گشتی</span>
       <span id="bagTotal">0 IQD</span>
     </div>
-
     <form id="orderForm">
       <div style="display:grid;gap:10px;margin-top:10px">
         <input required name="customer_name" placeholder="ناوی سیانی" />
@@ -143,6 +101,68 @@
     </form>
   </section>
 
+  <!-- بەشی ٣: Admin (تەنها دوای کۆدی 0909) -->
+  <section class="panel" id="adminView">
+    <div class="panel-top">
+      <h3 style="margin:0">بڵاوکردنەوەی کاڵا (Admin)</h3>
+      <button class="btn" type="button" onclick="logoutAdmin()">چوونەدەرەوە</button>
+    </div>
+    <form id="adminForm" style="display:grid;gap:10px;margin-top:8px">
+      <label class="sub">هەڵبژاردنی وێنە لە گەلەری
+        <input id="admFile" type="file" accept="image/*" required style="margin-top:6px" />
+      </label>
+      <img id="admPreview" class="preview" alt="Preview" />
+      <select id="admCategory" required>
+        <option value="بلوز">بلوز</option>
+        <option value="تیشێرت">تیشێرت</option>
+        <option value="قەمسەڵە">قەمسەڵە</option>
+        <option value="پانتۆڵ">پانتۆڵ</option>
+        <option value="پێڵاو">پێڵاو</option>
+      </select>
+      <input id="admTitle" required placeholder="ناو یان وردەکاری (بۆ نموونە: تیشێرتی ڕەش CK7)" />
+      <input id="admPrice" type="number" min="1" required placeholder="نرخ بە IQD (بۆ نموونە: 25000)" />
+      <input id="admSizes" value="S,M,L,XL" required placeholder="قیاسەکان (S,M,L,XL)" />
+      <button class="submit" type="submit" style="margin-top:2px">بڵاوکردنەوە</button>
+    </form>
+    <div id="admList" style="margin-top:14px"></div>
+    <div id="admMsg" class="msg"></div>
+  </section>
+
+  <!-- بەشی ٤: داواکارییەکان (تەنها دوای کۆدی 0909) -->
+  <section class="panel" id="ordersView">
+    <div class="panel-top">
+      <h3 style="margin:0">داواکارییەکان</h3>
+      <div style="display:flex;gap:8px">
+        <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
+        <button class="btn" type="button" onclick="logoutAdmin()">چوونەدەرەوە</button>
+      </div>
+    </div>
+    <div id="ordersMsg" class="msg" style="margin-top:0;margin-bottom:8px"></div>
+    <div id="ordersList" class="sub">بۆ بینین کلیک لە نوێکردنەوە بکە.</div>
+  </section>
+
+  <!-- بارى خوارەوەى بەشەکان -->
+  <nav class="dock" aria-label="بەشەکانی ئەپ">
+    <button class="dock-btn active" id="tab-shop" type="button" onclick="switchTab('shop')">
+      <svg viewBox="0 0 24 24"><path d="M3 9l1-5h16l1 5"/><path d="M5 9v11h14V9"/><path d="M9 13h6"/></svg>
+      <span>کاڵاکان</span>
+    </button>
+    <button class="dock-btn" id="tab-bag" type="button" onclick="switchTab('bag')">
+      <span class="badge" id="bagCount">0</span>
+      <svg viewBox="0 0 24 24"><path d="M6 7h12l1 13H5L6 7z"/><path d="M9 7V5a3 3 0 0 1 6 0v2"/></svg>
+      <span>BAG</span>
+    </button>
+    <button class="dock-btn admin-only" id="tab-admin" type="button" onclick="switchTab('admin')">
+      <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+      <span>Admin</span>
+    </button>
+    <button class="dock-btn admin-only" id="tab-orders" type="button" onclick="switchTab('orders')">
+      <span class="badge" id="ordersCount">0</span>
+      <svg viewBox="0 0 24 24"><path d="M9 5h10M9 12h10M9 19h10M5 5h.01M5 12h.01M5 19h.01"/></svg>
+      <span>داواکارییەکان</span>
+    </button>
+  </nav>
+
   <script>
     const SUPABASE_URL = "https://ebwcowfdhfysygepcehg.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVid2Nvd2ZkaGZ5c3lnZXBjZWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDU3ODUsImV4cCI6MjExMzYyMTc4NX0.Exj3K-lUARAQkmqWWFgCx-iubgBa75PaqxFWPIKF220";
@@ -157,112 +177,70 @@
     let ordersCache = [];
     let editingOrderId = null;
     let activeCategory = "هەموو";
+    let activeTab = "shop";
     let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
     let adminUnlocked = false;
-    let ordersOpen = false;
     let selectedFile = null;
 
     function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;")
-        .replace(/'/g, "&#39;");
+      return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
+    }
+    function hasSupabase() { return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); }
+    function saveBag() { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); }
+
+    function switchTab(tab) {
+      if ((tab === "admin" || tab === "orders") && !adminUnlocked) return;
+      activeTab = tab;
+      document.getElementById("shopView").style.display = tab === "shop" ? "block" : "none";
+      document.getElementById("bagView").classList.toggle("open", tab === "bag");
+      document.getElementById("adminView").classList.toggle("open", tab === "admin");
+      document.getElementById("ordersView").classList.toggle("open", tab === "orders");
+      ["shop","bag","admin","orders"].forEach(t => {
+        document.getElementById(`tab-${t}`)?.classList.toggle("active", t === tab);
+      });
+      if (tab === "admin") renderAdminList();
+      if (tab === "orders") loadOrders();
+      window.scrollTo({ top: 0, behavior: "smooth" });
     }
 
-    function hasSupabase() {
-      return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
-    }
-
-    function saveBag() {
-      localStorage.setItem(BAG_KEY, JSON.stringify(bag));
-    }
-
-    function openCheckout(shouldScroll = false) {
-      const sheet = document.getElementById("checkout");
-      sheet.classList.add("open");
-      if (shouldScroll) sheet.scrollIntoView({ behavior: "smooth", block: "nearest" });
-    }
-
-    function closeCheckout() {
-      document.getElementById("checkout").classList.remove("open");
-    }
-
-    function renderCategories() {
-      const bar = document.getElementById("catBar");
-      bar.innerHTML = CATEGORIES.map(cat => `
-        <button class="cat-btn ${activeCategory === cat ? "active" : ""}" type="button" onclick="selectCategory('${escapeHtml(cat)}')">
-          ${escapeHtml(cat)}
-        </button>
-      `).join("");
-    }
-
-    function selectCategory(cat) {
-      activeCategory = cat;
-      renderCategories();
-      renderGrid();
-    }
-
-    function ensureAdminUnlocked() {
-      if (adminUnlocked) return true;
+    function handleAdminClick() {
+      if (adminUnlocked) {
+        switchTab("admin");
+        return;
+      }
       const pin = prompt("کۆدی Admin بنووسە:");
       if (pin !== ADMIN_PIN) {
         alert("کۆد هەڵەیە.");
-        return false;
+        return;
       }
       adminUnlocked = true;
+      document.body.classList.add("admin-unlocked");
+      document.getElementById("adminLockBtn").textContent = "Admin ✓";
       loadOrders();
-      return true;
+      switchTab("admin");
     }
 
     function logoutAdmin() {
       adminUnlocked = false;
-      ordersOpen = false;
       editingOrderId = null;
-      document.getElementById("ordersSection").classList.remove("open");
-      document.getElementById("adminUploadSection").style.display = "block";
-      document.getElementById("adminPanel").classList.remove("open");
-      document.getElementById("ordersList").textContent = "بۆ بینین کلیک لە نوێکردنەوە بکە.";
+      document.body.classList.remove("admin-unlocked");
+      document.getElementById("adminLockBtn").textContent = "Admin";
       document.getElementById("ordersCount").textContent = "0";
+      document.getElementById("ordersList").textContent = "بۆ بینین کلیک لە نوێکردنەوە بکە.";
+      switchTab("shop");
     }
 
-    function toggleAdminPanel() {
-      if (!ensureAdminUnlocked()) return;
-      const adminPanel = document.getElementById("adminPanel");
-      adminPanel.classList.toggle("open");
-      if (adminPanel.classList.contains("open")) {
-        renderAdminList();
-        adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+    function renderCategories() {
+      document.getElementById("catBar").innerHTML = CATEGORIES.map(cat =>
+        `<button class="cat-btn ${activeCategory === cat ? "active" : ""}" type="button" onclick="selectCategory('${escapeHtml(cat)}')">${escapeHtml(cat)}</button>`
+      ).join("");
     }
-
-    function closeOrdersSection() {
-      ordersOpen = false;
-      document.getElementById("ordersSection").classList.remove("open");
-      document.getElementById("adminUploadSection").style.display = "block";
-    }
-
-    function toggleOrdersSection() {
-      if (!ensureAdminUnlocked()) return;
-      ordersOpen = !ordersOpen;
-      const sec = document.getElementById("ordersSection");
-      const uploadSec = document.getElementById("adminUploadSection");
-      sec.classList.toggle("open", ordersOpen);
-      uploadSec.style.display = ordersOpen ? "none" : "block";
-      if (ordersOpen) {
-        loadOrders();
-        sec.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
-    }
+    function selectCategory(cat) { activeCategory = cat; renderCategories(); renderGrid(); }
 
     document.getElementById("admCategory").addEventListener("change", (e) => {
       const sizesInput = document.getElementById("admSizes");
-      if (e.target.value === "پێڵاو" && sizesInput.value === "S,M,L,XL") {
-        sizesInput.value = "40,41,42,43,44";
-      } else if (e.target.value !== "پێڵاو" && sizesInput.value === "40,41,42,43,44") {
-        sizesInput.value = "S,M,L,XL";
-      }
+      if (e.target.value === "پێڵاو" && sizesInput.value === "S,M,L,XL") sizesInput.value = "40,41,42,43,44";
+      else if (e.target.value !== "پێڵاو" && sizesInput.value === "40,41,42,43,44") sizesInput.value = "S,M,L,XL";
     });
 
     document.getElementById("admFile").addEventListener("change", (e) => {
@@ -283,8 +261,7 @@
             const canvas = document.createElement("canvas");
             canvas.width = Math.round(im.width * scale);
             canvas.height = Math.round(im.height * scale);
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(im, 0, 0, canvas.width, canvas.height);
+            canvas.getContext("2d").drawImage(im, 0, 0, canvas.width, canvas.height);
             canvas.toBlob(blob => blob ? resolve(blob) : reject(new Error("blob")), "image/jpeg", quality);
           };
           im.onerror = reject;
@@ -299,34 +276,20 @@
       if (hasSupabase()) {
         try {
           const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_products?select=*&order=created_at.desc`, {
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-            }
+            headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
           });
-          if (res.ok) {
-            products = await res.json();
-            renderGrid();
-            renderAdminList();
-            return;
-          }
+          if (res.ok) { products = await res.json(); renderGrid(); renderAdminList(); return; }
         } catch {}
       }
       products = JSON.parse(localStorage.getItem(LOCAL_KEY) || "[]");
-      renderGrid();
-      renderAdminList();
+      renderGrid(); renderAdminList();
     }
 
     async function uploadToSupabaseStorage(blob) {
       const path = `items/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.jpg`;
       const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path}`, {
         method: "POST",
-        headers: {
-          "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-          "Content-Type": "image/jpeg",
-          "x-upsert": "true"
-        },
+        headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Content-Type": "image/jpeg", "x-upsert": "true" },
         body: blob
       });
       if (!res.ok) throw new Error("upload failed");
@@ -338,126 +301,74 @@
       const admMsg = document.getElementById("admMsg");
       admMsg.className = "msg";
       if (!selectedFile) return;
-
       const category = document.getElementById("admCategory").value;
       const title = document.getElementById("admTitle").value.trim();
       const price = Number(document.getElementById("admPrice").value);
       const sizes = document.getElementById("admSizes").value.split(",").map(s => s.trim()).filter(Boolean);
       if (!category || !title || !price || !sizes.length) return;
-
       admMsg.textContent = "خەریکە بڵاو دەبێتەوە...";
-
       try {
         const blob = await compressImage(selectedFile);
         if (hasSupabase()) {
           const image_url = await uploadToSupabaseStorage(blob);
           const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_products`, {
             method: "POST",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-              "Prefer": "return=representation"
-            },
-            body: JSON.stringify({
-              app_bundle: "com.omarsaadallah.ck7",
-              category,
-              title,
-              price_iqd: price,
-              sizes,
-              image_url
-            })
+            headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Prefer": "return=representation" },
+            body: JSON.stringify({ app_bundle: "com.omarsaadallah.ck7", category, title, price_iqd: price, sizes, image_url })
           });
-          if (!res.ok) throw new Error("db failed");
+          if (!res.ok) throw new Error();
           await loadProducts();
         } else {
-          const dataUrl = await new Promise((resolve) => {
-            const r = new FileReader();
-            r.onload = () => resolve(r.result);
-            r.readAsDataURL(blob);
-          });
+          const dataUrl = await new Promise(resolve => { const r = new FileReader(); r.onload = () => resolve(r.result); r.readAsDataURL(blob); });
           products.unshift({ id: String(Date.now()), category, title, price_iqd: price, sizes, image_url: dataUrl });
           localStorage.setItem(LOCAL_KEY, JSON.stringify(products));
-          renderGrid();
-          renderAdminList();
+          renderGrid(); renderAdminList();
         }
-
         e.target.reset();
         document.getElementById("admCategory").value = "بلوز";
         document.getElementById("admSizes").value = "S,M,L,XL";
         document.getElementById("admPreview").style.display = "none";
         selectedFile = null;
-        admMsg.className = "msg ok";
-        admMsg.textContent = "بڵاو کرایەوە.";
+        admMsg.className = "msg ok"; admMsg.textContent = "بڵاو کرایەوە.";
       } catch {
-        admMsg.className = "msg err";
-        admMsg.textContent = "هەڵە لە بڵاوکردنەوە (ستوونی category و Storage/RLSـی Supabase بپشکنە).";
+        admMsg.className = "msg err"; admMsg.textContent = "هەڵە لە بڵاوکردنەوە.";
       }
     });
 
     async function deleteProduct(id) {
       if (!confirm("دڵنیایت لە سڕینەوەی ئەم کاڵایە؟")) return;
-      const admMsg = document.getElementById("admMsg");
       if (hasSupabase()) {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_products?id=eq.${encodeURIComponent(id)}`, {
-            method: "DELETE",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          });
-          if (!res.ok) throw new Error();
-          await loadProducts();
-          admMsg.className = "msg ok";
-          admMsg.textContent = "سڕایەوە.";
-          return;
-        } catch {
-          admMsg.className = "msg err";
-          admMsg.textContent = "هەڵە لە سڕینەوە لە Supabase.";
-          return;
-        }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_products?id=eq.${encodeURIComponent(id)}`, {
+          method: "DELETE",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (res.ok) await loadProducts();
+        return;
       }
       products = products.filter(p => String(p.id) !== String(id));
       localStorage.setItem(LOCAL_KEY, JSON.stringify(products));
-      renderGrid();
-      renderAdminList();
+      renderGrid(); renderAdminList();
     }
 
     function renderAdminList() {
       const el = document.getElementById("admList");
-      if (!products.length) {
-        el.innerHTML = '<div class="sub">هیچ کاڵایەک نییە.</div>';
-        return;
-      }
-      el.innerHTML = products.map(p => `
-        <div class="row">
-          <span>[${escapeHtml(p.category || "تیشێرت")}] ${escapeHtml(p.title)} — ${Number(p.price_iqd).toLocaleString()} IQD</span>
-          <button class="mini-del" type="button" onclick="deleteProduct('${escapeHtml(p.id)}')">سڕینەوە</button>
-        </div>
-      `).join("");
+      el.innerHTML = products.length ? products.map(p =>
+        `<div class="row"><span>[${escapeHtml(p.category || "تیشێرت")}] ${escapeHtml(p.title)} — ${Number(p.price_iqd).toLocaleString()} IQD</span><button class="mini-del" type="button" onclick="deleteProduct('${escapeHtml(p.id)}')">سڕینەوە</button></div>`
+      ).join("") : '<div class="sub">هیچ کاڵایەک نییە.</div>';
     }
 
     function renderOrders(orders) {
       ordersCache = Array.isArray(orders) ? orders : [];
       document.getElementById("ordersCount").textContent = ordersCache.length;
       const el = document.getElementById("ordersList");
-      if (!ordersCache.length) {
-        el.textContent = "هیچ داواکارییەک لە ck7_orders نییە.";
-        return;
-      }
+      if (!ordersCache.length) { el.textContent = "هیچ داواکارییەک لە ck7_orders نییە."; return; }
       el.innerHTML = ordersCache.map((o, idx) => {
         const orderKey = o.id != null ? String(o.id) : `idx-${idx}`;
-        const itemsText = Array.isArray(o.items)
-          ? o.items.map(i => `${escapeHtml(i.title)} (${escapeHtml(i.size)}) × ${i.qty}`).join("، ")
-          : "";
+        const itemsText = Array.isArray(o.items) ? o.items.map(i => `${escapeHtml(i.title)} (${escapeHtml(i.size)}) × ${i.qty}`).join("، ") : "";
         const isEditing = editingOrderId === orderKey;
         return `
           <div class="order-box">
-            <div style="display:flex;justify-content:space-between;gap:8px">
-              <strong>${escapeHtml(o.customer_name || "")}</strong>
-              <span>${Number(o.total_iqd || 0).toLocaleString()} IQD</span>
-            </div>
+            <div style="display:flex;justify-content:space-between;gap:8px"><strong>${escapeHtml(o.customer_name || "")}</strong><span>${Number(o.total_iqd || 0).toLocaleString()} IQD</span></div>
             <div class="sub">مۆبایل: ${escapeHtml(o.phone || "")} | پارەدان: ${escapeHtml(o.payment_method || "")}</div>
             <div class="sub">ناونیشان: ${escapeHtml(o.address || "")}</div>
             <div class="sub">کاڵا: ${itemsText}</div>
@@ -467,9 +378,9 @@
             </div>
             ${isEditing ? `
               <div class="edit-grid">
-                <input id="edit-name-${escapeHtml(orderKey)}" value="${escapeHtml(o.customer_name || "")}" placeholder="ناوی سیانی" />
-                <input id="edit-phone-${escapeHtml(orderKey)}" value="${escapeHtml(o.phone || "")}" placeholder="ژمارەی مۆبایل" />
-                <input id="edit-address-${escapeHtml(orderKey)}" value="${escapeHtml(o.address || "")}" placeholder="ناونیشانی گەیاندن" />
+                <input id="edit-name-${escapeHtml(orderKey)}" value="${escapeHtml(o.customer_name || "")}" />
+                <input id="edit-phone-${escapeHtml(orderKey)}" value="${escapeHtml(o.phone || "")}" />
+                <input id="edit-address-${escapeHtml(orderKey)}" value="${escapeHtml(o.address || "")}" />
                 <select id="edit-pay-${escapeHtml(orderKey)}">
                   <option value="cod" ${o.payment_method === "cod" ? "selected" : ""}>Cash on Delivery</option>
                   <option value="fastpay" ${o.payment_method === "fastpay" ? "selected" : ""}>FastPay</option>
@@ -483,152 +394,81 @@
       }).join("");
     }
 
-    function startEditOrder(orderKey) {
-      editingOrderId = editingOrderId === orderKey ? null : orderKey;
-      renderOrders(ordersCache);
-    }
+    function startEditOrder(orderKey) { editingOrderId = editingOrderId === orderKey ? null : orderKey; renderOrders(ordersCache); }
 
     async function saveOrderEdit(orderKey) {
       const ordersMsg = document.getElementById("ordersMsg");
-      ordersMsg.className = "msg";
       const customer_name = document.getElementById(`edit-name-${orderKey}`)?.value.trim() || "";
       const phone = document.getElementById(`edit-phone-${orderKey}`)?.value.trim() || "";
       const address = document.getElementById(`edit-address-${orderKey}`)?.value.trim() || "";
       const payment_method = document.getElementById(`edit-pay-${orderKey}`)?.value || "cod";
-
       const targetIndex = ordersCache.findIndex((o, idx) => (o.id != null ? String(o.id) : `idx-${idx}`) === orderKey);
       if (targetIndex === -1) return;
       const targetOrder = ordersCache[targetIndex];
-
       if (hasSupabase() && targetOrder.id != null) {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-              "Prefer": "return=representation"
-            },
-            body: JSON.stringify({ customer_name, phone, address, payment_method })
-          });
-          if (!res.ok) throw new Error();
-          editingOrderId = null;
-          ordersMsg.className = "msg ok";
-          ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
-          await loadOrders();
-          return;
-        } catch {
-          ordersMsg.className = "msg err";
-          ordersMsg.textContent = "هەڵە لە دەستکاری (RLSـی UPDATE لە Supabase بپشکنە).";
-          return;
-        }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Prefer": "return=representation" },
+          body: JSON.stringify({ customer_name, phone, address, payment_method })
+        });
+        if (!res.ok) { ordersMsg.className = "msg err"; ordersMsg.textContent = "هەڵە لە دەستکاری."; return; }
+        editingOrderId = null; ordersMsg.className = "msg ok"; ordersMsg.textContent = "دەستکاری کرا."; await loadOrders(); return;
       }
-
       ordersCache[targetIndex] = { ...targetOrder, customer_name, phone, address, payment_method };
       localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(ordersCache));
-      editingOrderId = null;
-      renderOrders(ordersCache);
-      ordersMsg.className = "msg ok";
-      ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
+      editingOrderId = null; renderOrders(ordersCache);
     }
 
     async function deleteOrder(orderKey) {
       if (!confirm("دڵنیایت لە سڕینەوەی ئەم داواکارییە؟")) return;
-      const ordersMsg = document.getElementById("ordersMsg");
-      ordersMsg.className = "msg";
       const targetIndex = ordersCache.findIndex((o, idx) => (o.id != null ? String(o.id) : `idx-${idx}`) === orderKey);
       if (targetIndex === -1) return;
       const targetOrder = ordersCache[targetIndex];
-
       if (hasSupabase() && targetOrder.id != null) {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
-            method: "DELETE",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          });
-          if (!res.ok) throw new Error();
-          if (editingOrderId === orderKey) editingOrderId = null;
-          ordersMsg.className = "msg ok";
-          ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
-          await loadOrders();
-          return;
-        } catch {
-          ordersMsg.className = "msg err";
-          ordersMsg.textContent = "هەڵە لە سڕینەوە (RLSـی DELETE لە Supabase بپشکنە).";
-          return;
-        }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
+          method: "DELETE",
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
+        });
+        if (res.ok) { editingOrderId = null; await loadOrders(); }
+        return;
       }
-
       ordersCache.splice(targetIndex, 1);
       localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(ordersCache));
-      if (editingOrderId === orderKey) editingOrderId = null;
-      renderOrders(ordersCache);
-      ordersMsg.className = "msg ok";
-      ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
+      editingOrderId = null; renderOrders(ordersCache);
     }
 
     async function loadOrders() {
       if (!adminUnlocked) return;
       const el = document.getElementById("ordersList");
-      const ordersMsg = document.getElementById("ordersMsg");
-      ordersMsg.textContent = "";
-      if (!hasSupabase()) {
-        const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
-        renderOrders(localOrders);
-        return;
-      }
-      el.textContent = "خەریکە دەهێنرێت...";
+      if (!hasSupabase()) { renderOrders(JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]")); return; }
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?select=*&order=created_at.desc`, {
-          headers: {
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-          }
+          headers: { "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}` }
         });
         if (!res.ok) throw new Error();
-        const orders = await res.json();
-        renderOrders(orders);
+        renderOrders(await res.json());
       } catch {
         const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
-        if (localOrders.length) {
-          renderOrders(localOrders);
-        } else {
-          document.getElementById("ordersCount").textContent = "0";
-          el.textContent = "هەڵە لە خوێندنەوەی ck7_orders (RLSـی SELECT لە Supabase داخراوە).";
-        }
+        if (localOrders.length) renderOrders(localOrders);
+        else el.textContent = "هەڵە لە خوێندنەوەی ck7_orders.";
       }
     }
 
     function renderGrid() {
       const grid = document.getElementById("grid");
-      const filtered = activeCategory === "هەموو"
-        ? products
-        : products.filter(p => (p.category || "تیشێرت") === activeCategory);
-
-      if (!filtered.length) {
-        grid.innerHTML = '<div class="empty" style="grid-column:1/-1">لەم بەشەدا هێشتا کاڵا بڵاو نەکراوەتەوە.</div>';
-        return;
-      }
-      grid.innerHTML = filtered.map(p => `
+      const filtered = activeCategory === "هەموو" ? products : products.filter(p => (p.category || "تیشێرت") === activeCategory);
+      grid.innerHTML = filtered.length ? filtered.map(p => `
         <article class="card">
-          <div class="media">
-            <img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" />
-          </div>
+          <div class="media"><img src="${escapeHtml(p.image_url)}" alt="${escapeHtml(p.title)}" loading="lazy" /></div>
           <div class="body">
             <span class="tag">${escapeHtml(p.category || "تیشێرت")}</span>
             <div class="title">${escapeHtml(p.title)}</div>
             <div class="price">${Number(p.price_iqd).toLocaleString()} IQD</div>
-            <select id="sz-${escapeHtml(p.id)}">
-              ${(p.sizes || ["S","M","L","XL"]).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}
-            </select>
+            <select id="sz-${escapeHtml(p.id)}">${(p.sizes || ["S","M","L","XL"]).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>
             <button class="add" type="button" onclick="addBag('${escapeHtml(p.id)}')">Add to Bag</button>
           </div>
         </article>
-      `).join("");
+      `).join("") : '<div class="empty" style="grid-column:1/-1">لەم بەشەدا هێشتا کاڵا بڵاو نەکراوەتەوە.</div>';
     }
 
     function addBag(id) {
@@ -637,11 +477,8 @@
       const size = document.getElementById(`sz-${id}`).value;
       const key = `${p.id}-${size}`;
       const hit = bag.find(x => x.key === key);
-      if (hit) hit.qty += 1;
-      else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), qty: 1 });
-      saveBag();
-      renderBag();
-      openCheckout(false);
+      if (hit) hit.qty += 1; else bag.push({ key, id: p.id, title: p.title, size, price: Number(p.price_iqd), qty: 1 });
+      saveBag(); renderBag(); switchTab("bag");
     }
 
     function changeQty(key, delta) {
@@ -649,55 +486,26 @@
       if (!hit) return;
       hit.qty += delta;
       if (hit.qty <= 0) bag = bag.filter(x => x.key !== key);
-      saveBag();
-      renderBag();
+      saveBag(); renderBag();
     }
 
     function renderBag() {
       document.getElementById("bagCount").textContent = bag.reduce((s, x) => s + x.qty, 0);
       const el = document.getElementById("bagList");
-      if (!bag.length) {
-        el.textContent = "سەبەتە بەتاڵە.";
-        document.getElementById("bagTotal").textContent = "0 IQD";
-        return;
-      }
-      el.innerHTML = bag.map(x => `
-        <div class="row">
-          <span>${escapeHtml(x.title)} (${escapeHtml(x.size)})</span>
-          <div class="qty-controls">
-            <button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}', -1)">-</button>
-            <span>${x.qty}</span>
-            <button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}', 1)">+</button>
-            <span style="margin-right:6px">${(x.price * x.qty).toLocaleString()} IQD</span>
-          </div>
-        </div>
-      `).join("");
-      const total = bag.reduce((s, x) => s + x.price * x.qty, 0);
-      document.getElementById("bagTotal").textContent = total.toLocaleString() + " IQD";
+      if (!bag.length) { el.textContent = "سەبەتە بەتاڵە."; document.getElementById("bagTotal").textContent = "0 IQD"; return; }
+      el.innerHTML = bag.map(x => `<div class="row"><span>${escapeHtml(x.title)} (${escapeHtml(x.size)})</span><div class="qty-controls"><button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}',-1)">-</button><span>${x.qty}</span><button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}',1)">+</button><span style="margin-right:6px">${(x.price * x.qty).toLocaleString()} IQD</span></div></div>`).join("");
+      document.getElementById("bagTotal").textContent = bag.reduce((s, x) => s + x.price * x.qty, 0).toLocaleString() + " IQD";
     }
 
     function syncPay() {
       const v = document.getElementById("pay").value;
-      const el = document.getElementById("payNote");
-      if (v === "cod") el.textContent = "پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.";
-      if (v === "fastpay") el.textContent = "حەواڵەی فەرمی CK7 لە FastPay دوای پشتڕاستکردنەوە.";
-      if (v === "fib") el.textContent = "حەواڵەی فەرمی CK7 لە First Iraqi Bank دوای پشتڕاستکردنەوە.";
+      document.getElementById("payNote").textContent = v === "cod" ? "پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت." : v === "fastpay" ? "حەواڵەی فەرمی CK7 لە FastPay دوای پشتڕاستکردنەوە." : "حەواڵەی فەرمی CK7 لە First Iraqi Bank دوای پشتڕاستکردنەوە.";
     }
 
     document.getElementById("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("msg");
-      msg.className = "msg";
-      if (!bag.length) {
-        msg.className = "msg err";
-        msg.textContent = "سەرەتا کاڵایەک بخەرە ناو BAG.";
-        return;
-      }
-      if (!hasSupabase()) {
-        msg.className = "msg err";
-        msg.textContent = "SUPABASE_URL و SUPABASE_ANON_KEY لە index.html دابنێ.";
-        return;
-      }
+      if (!bag.length) { msg.className = "msg err"; msg.textContent = "سەرەتا کاڵایەک بخەرە ناو BAG."; return; }
       const fd = new FormData(e.target);
       const payload = {
         app_bundle: "com.omarsaadallah.ck7",
@@ -709,36 +517,18 @@
         total_iqd: bag.reduce((s, x) => s + x.price * x.qty, 0),
         created_at: new Date().toISOString()
       };
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders`, {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json",
-            "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify(payload)
-        });
-        if (!res.ok) throw new Error();
-      } catch {
-        msg.className = "msg err";
-        msg.textContent = "هەڵە لە ناردنی داواکاری لە Supabase.";
-        return;
-      }
+      const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "apikey": SUPABASE_ANON_KEY, "Authorization": `Bearer ${SUPABASE_ANON_KEY}`, "Prefer": "return=minimal" },
+        body: JSON.stringify(payload)
+      });
+      if (!res.ok) { msg.className = "msg err"; msg.textContent = "هەڵە لە ناردنی داواکاری."; return; }
       const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
       localOrders.unshift(payload);
       localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(localOrders));
-      bag = [];
-      saveBag();
-      renderBag();
-      e.target.reset();
-      syncPay();
-      msg.className = "msg ok";
-      msg.textContent = "داواکارییەکەت تۆمار کرا.";
-      if (adminUnlocked && ordersOpen) {
-        loadOrders();
-      }
+      bag = []; saveBag(); renderBag(); e.target.reset(); syncPay();
+      msg.className = "msg ok"; msg.textContent = "داواکارییەکەت تۆمار کرا.";
+      if (adminUnlocked) loadOrders();
     });
 
     renderCategories();
