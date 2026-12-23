@@ -62,11 +62,25 @@
     </div>
   </header>
 
+  <section class="admin-panel" id="authPanel">
+    <div class="admin-top">
+      <h3 style="margin:0">چوونەژوورەوەی Admin</h3>
+      <button class="btn" type="button" onclick="document.getElementById('authPanel').classList.remove('open')">داخستن</button>
+    </div>
+    <form id="authForm" style="display:grid;gap:10px">
+      <input id="admEmail" type="email" required placeholder="ئیمەیڵی Admin" />
+      <input id="admPassword" type="password" required placeholder="پاسۆردی Admin" />
+      <button class="submit" type="submit" style="margin-top:2px">چوونەژوورەوە</button>
+      <div id="authMsg" class="msg"></div>
+    </form>
+  </section>
+
   <section class="admin-panel" id="ordersPanel">
     <div class="admin-top">
       <h3 style="margin:0">داواکارییەکان</h3>
-      <div style="display:flex;gap:8px">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn" type="button" onclick="loadOrders()">نوێکردنەوە</button>
+        <button class="btn" type="button" onclick="logoutAdmin()">دەرچوون</button>
         <button class="btn" type="button" onclick="document.getElementById('ordersPanel').classList.remove('open')">داخستن</button>
       </div>
     </div>
@@ -77,7 +91,10 @@
   <section class="admin-panel" id="adminPanel">
     <div class="admin-top">
       <h3 style="margin:0">بڵاوکردنەوەی کاڵا (Admin)</h3>
-      <button class="btn" type="button" onclick="document.getElementById('adminPanel').classList.remove('open')">داخستن</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn" type="button" onclick="logoutAdmin()">دەرچوون</button>
+        <button class="btn" type="button" onclick="document.getElementById('adminPanel').classList.remove('open')">داخستن</button>
+      </div>
     </div>
     <form id="adminForm" style="display:grid;gap:10px;margin-top:8px">
       <label class="sub">هەڵبژاردنی وێنە لە گەلەری
@@ -133,10 +150,9 @@
     const SUPABASE_URL = "https://ebwcowfdhfysygepcehg.supabase.co";
     const SUPABASE_ANON_KEY = "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVid2Nvd2ZkaGZ5c3lnZXBjZWhnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTgwNDU3ODUsImV4cCI6MjExMzYyMTc4NX0.Exj3K-lUARAQkmqWWFgCx-iubgBa75PaqxFWPIKF220";
     const BUCKET = "Ck7";
-    const ADMIN_PIN = "0909";
+    const AUTH_KEY = "ck7_admin_session_v1";
     const LOCAL_KEY = "ck7_products_local_v1";
     const BAG_KEY = "ck7_bag_v1";
-    const ORDERS_LOCAL_KEY = "ck7_orders_local_v1";
     const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
 
     let products = [];
@@ -144,7 +160,8 @@
     let editingOrderId = null;
     let activeCategory = "هەموو";
     let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
-    let adminUnlocked = false;
+    let adminSession = JSON.parse(sessionStorage.getItem(AUTH_KEY) || "null");
+    let pendingAdminTarget = null;
     let selectedFile = null;
 
     function escapeHtml(str = "") {
@@ -158,6 +175,10 @@
 
     function hasSupabase() {
       return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
+    }
+
+    function getAdminBearer() {
+      return adminSession?.access_token || SUPABASE_ANON_KEY;
     }
 
     function saveBag() {
@@ -179,40 +200,94 @@
       renderGrid();
     }
 
-    function ensureAdminUnlocked() {
-      if (adminUnlocked) return true;
-      const pin = prompt("کۆدی Admin بنووسە:");
-      if (pin !== ADMIN_PIN) {
-        alert("کۆد هەڵەیە.");
-        return false;
+    function openTargetPanel(target) {
+      const adminPanel = document.getElementById("adminPanel");
+      const ordersPanel = document.getElementById("ordersPanel");
+      const authPanel = document.getElementById("authPanel");
+      authPanel.classList.remove("open");
+
+      if (target === "orders") {
+        adminPanel.classList.remove("open");
+        ordersPanel.classList.toggle("open");
+        if (ordersPanel.classList.contains("open")) {
+          loadOrders();
+          ordersPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      } else {
+        ordersPanel.classList.remove("open");
+        adminPanel.classList.toggle("open");
+        if (adminPanel.classList.contains("open")) {
+          renderAdminList();
+          adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
       }
-      adminUnlocked = true;
-      return true;
+    }
+
+    function requireAdminAuth(target) {
+      if (adminSession?.access_token) {
+        openTargetPanel(target);
+        return;
+      }
+      pendingAdminTarget = target;
+      document.getElementById("adminPanel").classList.remove("open");
+      document.getElementById("ordersPanel").classList.remove("open");
+      const authPanel = document.getElementById("authPanel");
+      authPanel.classList.toggle("open");
+      if (authPanel.classList.contains("open")) {
+        authPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      }
     }
 
     function toggleAdminPanel() {
-      if (!ensureAdminUnlocked()) return;
-      const adminPanel = document.getElementById("adminPanel");
-      const ordersPanel = document.getElementById("ordersPanel");
-      ordersPanel.classList.remove("open");
-      adminPanel.classList.toggle("open");
-      if (adminPanel.classList.contains("open")) {
-        renderAdminList();
-        adminPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      requireAdminAuth("products");
     }
 
     function toggleOrdersPanel() {
-      if (!ensureAdminUnlocked()) return;
-      const adminPanel = document.getElementById("adminPanel");
-      const ordersPanel = document.getElementById("ordersPanel");
-      adminPanel.classList.remove("open");
-      ordersPanel.classList.toggle("open");
-      if (ordersPanel.classList.contains("open")) {
-        loadOrders();
-        ordersPanel.scrollIntoView({ behavior: "smooth", block: "nearest" });
-      }
+      requireAdminAuth("orders");
     }
+
+    function logoutAdmin() {
+      adminSession = null;
+      sessionStorage.removeItem(AUTH_KEY);
+      ordersCache = [];
+      editingOrderId = null;
+      document.getElementById("ordersCount").textContent = "0";
+      document.getElementById("ordersList").textContent = "بۆ بینین چوونەژوورەوەی Admin بکە.";
+      document.getElementById("adminPanel").classList.remove("open");
+      document.getElementById("ordersPanel").classList.remove("open");
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const authMsg = document.getElementById("authMsg");
+      authMsg.className = "msg";
+      const email = document.getElementById("admEmail").value.trim();
+      const password = document.getElementById("admPassword").value;
+      authMsg.textContent = "خەریکە دەچێتە ژوورەوە...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/auth/v1/token?grant_type=password`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY
+          },
+          body: JSON.stringify({ email, password })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.access_token) throw new Error();
+        adminSession = { access_token: data.access_token, email };
+        sessionStorage.setItem(AUTH_KEY, JSON.stringify(adminSession));
+        e.target.reset();
+        authMsg.textContent = "";
+        const target = pendingAdminTarget || "orders";
+        pendingAdminTarget = null;
+        openTargetPanel(target);
+      } catch {
+        authMsg.className = "msg err";
+        authMsg.textContent = "ئیمەیڵ یان پاسۆرد هەڵەیە.";
+      }
+    });
 
     document.getElementById("admCategory").addEventListener("change", (e) => {
       const sizesInput = document.getElementById("admSizes");
@@ -281,7 +356,7 @@
         method: "POST",
         headers: {
           "apikey": SUPABASE_ANON_KEY,
-          "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+          "Authorization": `Bearer ${getAdminBearer()}`,
           "Content-Type": "image/jpeg",
           "x-upsert": "true"
         },
@@ -314,7 +389,7 @@
             headers: {
               "Content-Type": "application/json",
               "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
+              "Authorization": `Bearer ${getAdminBearer()}`,
               "Prefer": "return=representation"
             },
             body: JSON.stringify({
@@ -362,7 +437,7 @@
             method: "DELETE",
             headers: {
               "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+              "Authorization": `Bearer ${getAdminBearer()}`
             }
           });
           if (!res.ok) throw new Error();
@@ -458,37 +533,26 @@
       if (targetIndex === -1) return;
       const targetOrder = ordersCache[targetIndex];
 
-      if (hasSupabase() && targetOrder.id != null) {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
-            method: "PATCH",
-            headers: {
-              "Content-Type": "application/json",
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`,
-              "Prefer": "return=representation"
-            },
-            body: JSON.stringify({ customer_name, phone, address, payment_method })
-          });
-          if (!res.ok) throw new Error();
-          editingOrderId = null;
-          ordersMsg.className = "msg ok";
-          ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
-          await loadOrders();
-          return;
-        } catch {
-          ordersMsg.className = "msg err";
-          ordersMsg.textContent = "هەڵە لە دەستکاری (RLSـی UPDATE لە Supabase بپشکنە).";
-          return;
-        }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
+          method: "PATCH",
+          headers: {
+            "Content-Type": "application/json",
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${getAdminBearer()}`,
+            "Prefer": "return=representation"
+          },
+          body: JSON.stringify({ customer_name, phone, address, payment_method })
+        });
+        if (!res.ok) throw new Error();
+        editingOrderId = null;
+        ordersMsg.className = "msg ok";
+        ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
+        await loadOrders();
+      } catch {
+        ordersMsg.className = "msg err";
+        ordersMsg.textContent = "هەڵە لە دەستکاری داواکاری.";
       }
-
-      ordersCache[targetIndex] = { ...targetOrder, customer_name, phone, address, payment_method };
-      localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(ordersCache));
-      editingOrderId = null;
-      renderOrders(ordersCache);
-      ordersMsg.className = "msg ok";
-      ordersMsg.textContent = "داواکارییەکە دەستکاری کرا.";
     }
 
     async function deleteOrder(orderKey) {
@@ -499,41 +563,31 @@
       if (targetIndex === -1) return;
       const targetOrder = ordersCache[targetIndex];
 
-      if (hasSupabase() && targetOrder.id != null) {
-        try {
-          const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
-            method: "DELETE",
-            headers: {
-              "apikey": SUPABASE_ANON_KEY,
-              "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
-            }
-          });
-          if (!res.ok) throw new Error();
-          if (editingOrderId === orderKey) editingOrderId = null;
-          ordersMsg.className = "msg ok";
-          ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
-          await loadOrders();
-          return;
-        } catch {
-          ordersMsg.className = "msg err";
-          ordersMsg.textContent = "هەڵە لە سڕینەوە (RLSـی DELETE لە Supabase بپشکنە).";
-          return;
-        }
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?id=eq.${encodeURIComponent(targetOrder.id)}`, {
+          method: "DELETE",
+          headers: {
+            "apikey": SUPABASE_ANON_KEY,
+            "Authorization": `Bearer ${getAdminBearer()}`
+          }
+        });
+        if (!res.ok) throw new Error();
+        if (editingOrderId === orderKey) editingOrderId = null;
+        ordersMsg.className = "msg ok";
+        ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
+        await loadOrders();
+      } catch {
+        ordersMsg.className = "msg err";
+        ordersMsg.textContent = "هەڵە لە سڕینەوەی داواکاری.";
       }
-
-      ordersCache.splice(targetIndex, 1);
-      localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(ordersCache));
-      if (editingOrderId === orderKey) editingOrderId = null;
-      renderOrders(ordersCache);
-      ordersMsg.className = "msg ok";
-      ordersMsg.textContent = "داواکارییەکە سڕایەوە.";
     }
 
     async function loadOrders() {
       const el = document.getElementById("ordersList");
-      if (!hasSupabase()) {
-        const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
-        renderOrders(localOrders);
+      const ordersMsg = document.getElementById("ordersMsg");
+      ordersMsg.textContent = "";
+      if (!adminSession?.access_token) {
+        el.textContent = "سەرەتا بە ئیمەیڵ و پاسۆردی Admin بچۆ ژوورەوە.";
         return;
       }
       el.textContent = "خەریکە دەهێنرێت...";
@@ -541,20 +595,20 @@
         const res = await fetch(`${SUPABASE_URL}/rest/v1/ck7_orders?select=*&order=created_at.desc`, {
           headers: {
             "apikey": SUPABASE_ANON_KEY,
-            "Authorization": `Bearer ${SUPABASE_ANON_KEY}`
+            "Authorization": `Bearer ${getAdminBearer()}`
           }
         });
+        if (res.status === 401 || res.status === 403) {
+          logoutAdmin();
+          requireAdminAuth("orders");
+          return;
+        }
         if (!res.ok) throw new Error();
         const orders = await res.json();
         renderOrders(orders);
       } catch {
-        const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
-        if (localOrders.length) {
-          renderOrders(localOrders);
-        } else {
-          document.getElementById("ordersCount").textContent = "0";
-          el.textContent = "هەڵە لە خوێندنەوەی ck7_orders (RLSـی SELECT بپشکنە).";
-        }
+        document.getElementById("ordersCount").textContent = "0";
+        el.textContent = "هەڵە لە خوێندنەوەی ck7_orders (دڵنیابە پۆلیسی SELECT بە ئیمەیڵی خۆت دروست کراوە).";
       }
     }
 
@@ -680,9 +734,6 @@
         msg.textContent = "هەڵە لە ناردنی داواکاری لە Supabase.";
         return;
       }
-      const localOrders = JSON.parse(localStorage.getItem(ORDERS_LOCAL_KEY) || "[]");
-      localOrders.unshift(payload);
-      localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(localOrders));
       bag = [];
       saveBag();
       renderBag();
@@ -690,7 +741,7 @@
       syncPay();
       msg.className = "msg ok";
       msg.textContent = "داواکارییەکەت تۆمار کرا.";
-      if (adminUnlocked && document.getElementById("ordersPanel").classList.contains("open")) {
+      if (adminSession?.access_token && document.getElementById("ordersPanel").classList.contains("open")) {
         loadOrders();
       }
     });
