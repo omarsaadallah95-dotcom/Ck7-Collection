@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-title" content="CK7 Collection" />
   <meta name="application-name" content="CK7 Collection" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg.jpg?v=11" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=11" />
+  <link rel="icon" href="logo.jpg.jpg?v=12" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=12" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
@@ -26,8 +26,8 @@
     .cats::-webkit-scrollbar{display:none}
     .cat-btn{flex:0 0 auto;border:1px solid var(--line);background:#111114;color:var(--muted);border-radius:999px;padding:7px 13px;font-size:12px;font-weight:700;cursor:pointer}
     .cat-btn.active{background:var(--accent);color:var(--accentText);border-color:var(--accent)}
-    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px;width:100%;align-items:start}
-    @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 16px}}
+    .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:10px 12px 36px;width:100%;align-items:start}
+    @media(min-width:760px){.grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:14px 16px 40px}}
     .card{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;display:flex;flex-direction:column;min-width:0;width:100%}
     .media{aspect-ratio:4/5;background:#18181b;width:100%;overflow:hidden}
     .media img{width:100%;height:100%;object-fit:cover;display:block;cursor:zoom-in}
@@ -38,14 +38,18 @@
     select,input{width:100%;min-width:0;max-width:100%;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#09090b;color:#fff;font-size:16px}
     .card select{padding:7px 8px}
     .add{margin-top:auto;width:100%;padding:8px;border-radius:8px;border:1px solid var(--line);background:#18181b;color:#fff;font-weight:700;font-size:12px;cursor:pointer}
-    .sheet{display:none;margin:8px 12px 28px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
-    .sheet.open{display:block}
+    .sheet{display:none;position:fixed;inset:0;z-index:950;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);align-items:flex-end;justify-content:center;padding:calc(14px + env(safe-area-inset-top)) 12px calc(14px + env(safe-area-inset-bottom))}
+    .sheet.open{display:flex}
+    .sheet-card{width:100%;max-width:540px;max-height:88dvh;overflow-y:auto;background:var(--card);border:1px solid #3f3f46;border-radius:16px;padding:16px}
+    @media(min-width:640px){.sheet{align-items:center}}
     .row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line);font-size:13px}
     .sub{color:var(--muted);font-size:12px}
     .submit{margin-top:12px;width:100%;padding:12px;border:0;border-radius:10px;background:var(--accent);color:var(--accentText);font-weight:900;font-size:14px;cursor:pointer}
     .msg{font-size:13px;margin-top:10px}
     .ok{color:var(--ok)}
     .err{color:var(--err)}
+    .toast{display:none;position:fixed;top:calc(62px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:1100;background:#111114;color:var(--ok);border:1px solid #22c55e66;border-radius:999px;padding:9px 16px;font-size:13px;font-weight:700;box-shadow:0 10px 30px rgba(0,0,0,.5);white-space:nowrap}
+    .toast.show{display:block}
     .admin-panel{display:none;margin:12px;background:var(--card);border:1px solid #3f3f46;border-radius:14px;padding:16px}
     .admin-panel.open{display:block}
     .admin-top{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:12px}
@@ -86,16 +90,18 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-img" src="logo.jpg.jpg?v=11" alt="CK7 Collection" onerror="this.style.display='none'" />
+      <img class="brand-img" src="logo.jpg.jpg?v=12" alt="CK7 Collection" onerror="this.style.display='none'" />
       <div class="logo">CK7 Collection</div>
     </div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
-      <button class="btn light" type="button" onclick="openCheckout(true)">
+      <button class="btn light" type="button" onclick="openCheckout()">
         BAG (<span id="bagCount">0</span>)
       </button>
     </div>
   </header>
+
+  <div class="toast" id="toast"></div>
 
   <section class="admin-panel" id="adminPanel">
     <div class="admin-top">
@@ -165,32 +171,34 @@
 
   <main class="grid" id="grid"></main>
 
-  <section class="sheet" id="checkout">
-    <div class="admin-top" style="margin-bottom:6px">
-      <h3 style="margin:0">تەواوکردنی داواکاری</h3>
-      <button class="btn" type="button" onclick="closeCheckout()">داخستن</button>
-    </div>
-    <div id="bagList" class="sub">سەبەتە بەتاڵە.</div>
-    <div class="row" style="border:0;font-weight:800">
-      <span>کۆی گشتی</span>
-      <span id="bagTotal">0 IQD</span>
-    </div>
-
-    <form id="orderForm">
-      <div style="display:grid;gap:10px;margin-top:10px">
-        <input required name="customer_name" placeholder="ناوی سیانی" />
-        <input required name="phone" placeholder="ژمارەی مۆبایل (0750xxxxxxx)" />
-        <input required name="address" placeholder="ناونیشانی گەیاندن" />
-        <select name="payment_method" id="pay" onchange="syncPay()">
-          <option value="cod">Cash on Delivery</option>
-          <option value="fastpay">FastPay</option>
-          <option value="fib">First Iraqi Bank</option>
-        </select>
+  <section class="sheet" id="checkout" onclick="closeCheckout()">
+    <div class="sheet-card" onclick="event.stopPropagation()">
+      <div class="admin-top" style="margin-bottom:6px">
+        <h3 style="margin:0">تەواوکردنی داواکاری</h3>
+        <button class="btn" type="button" onclick="closeCheckout()">داخستن</button>
       </div>
-      <div id="payNote" class="sub" style="margin-top:8px">پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.</div>
-      <button class="submit" type="submit">ناردنی داواکاری</button>
-      <div id="msg" class="msg"></div>
-    </form>
+      <div id="bagList" class="sub">سەبەتە بەتاڵە.</div>
+      <div class="row" style="border:0;font-weight:800">
+        <span>کۆی گشتی</span>
+        <span id="bagTotal">0 IQD</span>
+      </div>
+
+      <form id="orderForm">
+        <div style="display:grid;gap:10px;margin-top:10px">
+          <input required name="customer_name" placeholder="ناوی سیانی" />
+          <input required name="phone" placeholder="ژمارەی مۆبایل (0750xxxxxxx)" />
+          <input required name="address" placeholder="ناونیشانی گەیاندن" />
+          <select name="payment_method" id="pay" onchange="syncPay()">
+            <option value="cod">Cash on Delivery</option>
+            <option value="fastpay">FastPay</option>
+            <option value="fib">First Iraqi Bank</option>
+          </select>
+        </div>
+        <div id="payNote" class="sub" style="margin-top:8px">پارەدان لە کاتی وەرگرتنی پاکێجەکە دەکرێت.</div>
+        <button class="submit" type="submit">ناردنی داواکاری</button>
+        <div id="msg" class="msg"></div>
+      </form>
+    </div>
   </section>
 
   <div class="lightbox" id="lightbox" onclick="closeLightbox()">
@@ -211,7 +219,6 @@
     const ORDERS_LOCAL_KEY = "ck7_orders_local_v1";
     const ADMIN_TAB_KEY = "ck7_admin_tab_v1";
     const CATEGORIES = ["هەموو", "بلوز", "تیشێرت", "قەمسەڵە", "پانتۆڵ", "پێڵاو"];
-    const DEFAULT_CLOTHES_SIZES = ["S", "M", "L", "XL", "XXL", "XXXL"];
 
     let products = [];
     let ordersCache = [];
@@ -221,12 +228,21 @@
     let bag = JSON.parse(localStorage.getItem(BAG_KEY) || "[]");
     let adminUnlocked = false;
     let selectedFile = null;
+    let toastTimer = null;
 
     function escapeHtml(str = "") {
       return String(str).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;").replace(/'/g,"&#39;");
     }
     function hasSupabase() { return Boolean(SUPABASE_URL && SUPABASE_ANON_KEY); }
     function saveBag() { localStorage.setItem(BAG_KEY, JSON.stringify(bag)); }
+
+    function showToast(text) {
+      const el = document.getElementById("toast");
+      el.textContent = text;
+      el.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+    }
 
     function openLightbox(src, alt = "") {
       if (!src) return;
@@ -241,12 +257,13 @@
       document.getElementById("lightbox").classList.remove("open");
     }
 
-    function openCheckout(shouldScroll = false) {
-      const sheet = document.getElementById("checkout");
-      sheet.classList.add("open");
-      if (shouldScroll) sheet.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    function openCheckout() {
+      document.getElementById("msg").textContent = "";
+      document.getElementById("checkout").classList.add("open");
     }
-    function closeCheckout() { document.getElementById("checkout").classList.remove("open"); }
+    function closeCheckout() {
+      document.getElementById("checkout").classList.remove("open");
+    }
 
     function renderCategories() {
       document.getElementById("catBar").innerHTML = CATEGORIES.map(cat =>
@@ -596,7 +613,7 @@
       const hit = bag.find(x => x.key === key);
       if (hit) hit.qty += 1;
       else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), image_url: p.image_url || "", qty: 1 });
-      saveBag(); renderBag(); openCheckout(false);
+      saveBag(); renderBag(); openCheckout();
     }
 
     function changeQty(key, delta) {
@@ -646,7 +663,8 @@
       localOrders.unshift(payload);
       localStorage.setItem(ORDERS_LOCAL_KEY, JSON.stringify(localOrders));
       bag = []; saveBag(); renderBag(); e.target.reset(); syncPay();
-      msg.className = "msg ok"; msg.textContent = "داواکارییەکەت تۆمار کرا.";
+      closeCheckout();
+      showToast("داواکارییەکەت تۆمار کرا.");
       if (adminUnlocked && activeAdminTab === "orders") loadOrders();
     });
 
