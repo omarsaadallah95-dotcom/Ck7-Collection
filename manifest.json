@@ -1,8 +1,8 @@
 {
-  "name": "CK7",
-  "short_name": "CK7",
-  "description": "CK7 — KARWAN online clothing store",
-  "start_url": "/Ck7-Collection/?v=4",
+  "name": "CK7 Collection",
+  "short_name": "CK7 Collection",
+  "description": "CK7 Collection — KARWAN online clothing store",
+  "start_url": "/Ck7-Collection/?v=5",
   "scope": "/Ck7-Collection/",
   "display": "standalone",
   "orientation": "portrait",
