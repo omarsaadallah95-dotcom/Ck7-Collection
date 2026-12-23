@@ -56,7 +56,7 @@
     .order-box:last-child{border-bottom:0;padding-bottom:0}
     .order-items{display:flex;flex-direction:column;gap:8px;margin-top:2px}
     .order-item{display:flex;align-items:center;gap:10px}
-    .order-thumb{width:54px;height:72px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:#18181b;flex:0 0 auto}
+    .order-thumb{width:54px;height:72px;border-radius:8px;object-fit:cover;border:1px solid var(--line);background:#18181b;flex:0 0 auto;display:flex;align-items:center;justify-content:center;font-size:10px;color:var(--muted)}
     .order-actions{display:flex;gap:8px;flex-wrap:wrap}
     .edit-grid{display:grid;gap:8px;margin-top:6px}
     .empty{padding:36px 16px;text-align:center;color:var(--muted);font-size:14px}
@@ -356,12 +356,22 @@
     }
 
     function findProductImage(item) {
-      if (item?.image_url) return item.image_url;
+      const direct = item?.image_url || item?.image || item?.photo || "";
+      if (direct) return direct;
+      const itemTitle = String(item?.title || "").trim().toLowerCase();
       const hit = products.find(p =>
         (item?.id != null && String(p.id) === String(item.id)) ||
-        (item?.title && p.title === item.title)
+        (itemTitle && String(p.title || "").trim().toLowerCase() === itemTitle)
       );
-      return hit?.image_url || "";
+      if (hit?.image_url) return hit.image_url;
+      if (itemTitle) {
+        const partial = products.find(p => {
+          const pTitle = String(p.title || "").trim().toLowerCase();
+          return pTitle && (itemTitle.includes(pTitle) || pTitle.includes(itemTitle));
+        });
+        if (partial?.image_url) return partial.image_url;
+      }
+      return "";
     }
 
     function renderOrders(orders) {
@@ -373,9 +383,12 @@
         const orderKey = o.id != null ? String(o.id) : `idx-${idx}`;
         const itemsHtml = Array.isArray(o.items) ? o.items.map(i => {
           const imgSrc = findProductImage(i);
+          const thumbHtml = imgSrc
+            ? `<img class="order-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.title || "")}" loading="lazy" onerror="this.outerHTML='<div class=\\'order-thumb\\'>NO IMG</div>'" />`
+            : `<div class="order-thumb">NO IMG</div>`;
           return `
             <div class="order-item">
-              ${imgSrc ? `<img class="order-thumb" src="${escapeHtml(imgSrc)}" alt="${escapeHtml(i.title || "")}" loading="lazy" onerror="this.style.display='none'" />` : ""}
+              ${thumbHtml}
               <div class="sub">${escapeHtml(i.title || "")} (${escapeHtml(i.size || "")}) × ${Number(i.qty || 1)}</div>
             </div>
           `;
