@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-title" content="CK7 Collection" />
   <meta name="application-name" content="CK7 Collection" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg.jpg?v=18" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=18" />
+  <link rel="icon" href="logo.jpg.jpg?v=19" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=19" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
@@ -91,12 +91,12 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-img" src="logo.jpg.jpg?v=18" alt="CK7 Collection" onerror="this.style.display='none'" />
+      <img class="brand-img" src="logo.jpg.jpg?v=19" alt="CK7 Collection" onerror="this.style.display='none'" />
       <div class="logo">CK7 Collection</div>
     </div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
-      <button class="btn light" type="button" onclick="openCheckout()">
+      <button class="btn light" id="bagBtn" type="button" onclick="openCheckout()">
         سەبەتە (<span id="bagCount">0</span>)
       </button>
     </div>
@@ -175,7 +175,7 @@
   <section class="sheet" id="checkout" onclick="closeCheckout()">
     <div class="sheet-card" onclick="event.stopPropagation()">
       <div class="admin-top" style="margin-bottom:6px">
-        <h3 style="margin:0">تەواوکردنی داواکاری</h3>
+        <h3 style="margin:0">سەبەتە و تەواوکردنی داواکاری</h3>
         <button class="btn" type="button" onclick="closeCheckout()">داخستن</button>
       </div>
       <div id="bagList" class="sub">سەبەتە بەتاڵە.</div>
@@ -243,7 +243,7 @@
       el.textContent = text;
       el.classList.add("show");
       clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => el.classList.remove("show"), 3200);
+      toastTimer = setTimeout(() => el.classList.remove("show"), 2600);
     }
 
     function openLightbox(src, alt = "") {
@@ -622,7 +622,10 @@
       const hit = bag.find(x => x.key === key);
       if (hit) hit.qty += 1;
       else bag.push({ key, id: p.id, category: p.category || "تیشێرت", title: p.title, size, price: Number(p.price_iqd), image_url: p.image_url || "", qty: 1 });
-      saveBag(); renderBag(); openCheckout();
+      saveBag();
+      renderBag();
+      const totalQty = bag.reduce((s, x) => s + x.qty, 0);
+      showToast(`زیاد کرا بۆ سەبەتە (${totalQty})`);
     }
 
     function changeQty(key, delta) {
@@ -634,7 +637,8 @@
     }
 
     function renderBag() {
-      document.getElementById("bagCount").textContent = bag.reduce((s, x) => s + x.qty, 0);
+      const totalQty = bag.reduce((s, x) => s + x.qty, 0);
+      document.getElementById("bagCount").textContent = totalQty;
       const el = document.getElementById("bagList");
       if (!bag.length) { el.textContent = "سەبەتە بەتاڵە."; document.getElementById("bagTotal").textContent = "0 IQD"; return; }
       el.innerHTML = bag.map(x => `<div class="row"><span>${escapeHtml(x.title)} (${escapeHtml(x.size)})</span><div class="qty-controls"><button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}',-1)">-</button><span>${x.qty}</span><button class="qty-btn" type="button" onclick="changeQty('${escapeHtml(x.key)}',1)">+</button><span style="margin-right:6px">${(x.price * x.qty).toLocaleString()} IQD</span></div></div>`).join("");
