@@ -7,8 +7,8 @@
   <meta name="apple-mobile-web-app-title" content="CK7 Collection" />
   <meta name="application-name" content="CK7 Collection" />
   <meta name="theme-color" content="#09090b" />
-  <link rel="icon" href="logo.jpg.jpg?v=17" />
-  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=17" />
+  <link rel="icon" href="logo.jpg.jpg?v=18" />
+  <link rel="apple-touch-icon" sizes="180x180" href="logo.jpg.jpg?v=18" />
   <link rel="manifest" href="manifest.json" />
   <style>
     :root { --bg:#09090b; --card:#111114; --line:#27272a; --text:#fafafa; --muted:#a1a1aa; --accent:#ffffff; --accentText:#09090b; --ok:#86efac; --err:#fca5a5; }
@@ -91,13 +91,13 @@
 <body>
   <header>
     <div class="brand">
-      <img class="brand-img" src="logo.jpg.jpg?v=17" alt="CK7 Collection" onerror="this.style.display='none'" />
+      <img class="brand-img" src="logo.jpg.jpg?v=18" alt="CK7 Collection" onerror="this.style.display='none'" />
       <div class="logo">CK7 Collection</div>
     </div>
     <div class="actions">
       <button class="btn" type="button" onclick="toggleAdminPanel()">Admin</button>
       <button class="btn light" type="button" onclick="openCheckout()">
-        BAG (<span id="bagCount">0</span>)
+        سەبەتە (<span id="bagCount">0</span>)
       </button>
     </div>
   </header>
@@ -608,7 +608,7 @@
             <div class="title">${escapeHtml(p.title)}</div>
             <div class="price">${Number(p.price_iqd).toLocaleString()} IQD</div>
             <select id="sz-${escapeHtml(p.id)}">${getProductSizes(p).map(s => `<option value="${escapeHtml(s)}">${escapeHtml(s)}</option>`).join("")}</select>
-            <button class="add" type="button" onclick="addBag('${escapeHtml(p.id)}')">Add to Bag</button>
+            <button class="add" type="button" onclick="addBag('${escapeHtml(p.id)}')">زیادکردن بۆ سەبەتە</button>
           </div>
         </article>
       `).join("") : '<div class="empty" style="grid-column:1/-1">لەم بەشەدا هێشتا کاڵا بڵاو نەکراوەتەوە.</div>';
@@ -649,7 +649,7 @@
     document.getElementById("orderForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const msg = document.getElementById("msg");
-      if (!bag.length) { msg.className = "msg err"; msg.textContent = "سەرەتا کاڵایەک بخەرە ناو BAG."; return; }
+      if (!bag.length) { msg.className = "msg err"; msg.textContent = "سەرەتا کاڵایەک بخەرە ناو سەبەتە."; return; }
       const fd = new FormData(e.target);
       const itemsWithImg = bag.map(x => ({ ...x, image_url: x.image_url || findProductImage(x) }));
       const payload = {
